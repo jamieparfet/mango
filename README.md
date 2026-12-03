@@ -7,10 +7,11 @@ shares one `skills/` folder.
 
 | Plugin | Skills |
 |---|---|
-| `reference-coding` | `find-code-references`: ground design choices in real mature projects |
+| `reference-coding` | `find-code-references`: ground design choices in real mature projects<br>`managing-code-references`: set up, fetch and refresh a project's `.code-references/` clones<br>`using-xerj`: install, index and search the clones with xerj |
 
-Skills read project specifics (reference folders, project facts) from the
-project's `AGENTS.md`; each skill says which section.
+Skills hold no project facts. A project keeps its own in tracked files; for
+`reference-coding`, `.code-references/manifest.toml` and `INDEX.md`, created by
+`fetch_references.py --init` (see `managing-code-references`).
 
 ## Install
 

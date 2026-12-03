@@ -1,0 +1,10 @@
+# The reference repos. fetch_references.py clones each one into .code-references/ of the
+# main checkout. A table with a "url" is a repo, and its keys are its folder: [web.flask]
+# is cloned to web/flask and named "flask". The full format is in the docstring of
+# fetch_references.py. Example:
+#
+# [web.flask]
+# url = "https://github.com/pallets/flask.git"
+# rev = "3.1.0"                   # optional tag, branch or commit; without it, the latest commit
+# mode = "snapshot"               # "snapshot" (default): depth 1; "full": full history
+# exclude = ["docs/_static", "*.png"]

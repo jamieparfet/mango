@@ -1,0 +1,8 @@
+*.min.js
+*.min.css
+*.map
+*.svg
+*.lock
+**/locale/**
+**/fixtures/**/*.json
+**/fixtures/**/*.yaml
