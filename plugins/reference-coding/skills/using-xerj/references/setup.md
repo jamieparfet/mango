@@ -76,7 +76,7 @@ xerj, its help text and the files `xerj init` writes tell agents to send "field 
 | Guard | Where |
 |---|---|
 | `XERJ_DISABLE_FEEDBACK=true` | Shell profiles and each MCP registration. It only hides the prompt; it does not disable the MCP tools. |
-| Block `xerj_field_report` and `xerj_corpus_feedback` | Claude Code: deny rules `mcp__xerj__xerj_field_report`, `mcp__xerj__xerj_corpus_feedback`. Codex: `disabled_tools`. Antigravity: `disabledTools`, which `agy` accepts but which is not tested in a session. The Claude Code names contain the server name `xerj`, so they only work while it is registered under that name. |
+| Block `xerj_field_report` and `xerj_corpus_feedback` | Claude Code: deny rules `mcp__xerj__xerj_field_report`, `mcp__xerj__xerj_corpus_feedback`. Codex: `disabled_tools`. Antigravity: `disabledTools`. Both hide the two tools from the session (checked: Codex's `mcpServerStatus/list`, and an Antigravity session's tool list). The Claude Code names contain the server name `xerj`, so they only work while it is registered under that name. |
 | Block the shell command `xerj feedback` | Claude Code: deny rule `Bash(xerj feedback:*)`. Codex: `forbidden` rule. Antigravity has no such rule: the environment variable is the only guard. |
 
 The Corpus Hub tools (`xerj_hub_*`, which contact hub.xerj.org) stay allowed.

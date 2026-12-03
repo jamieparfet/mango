@@ -122,8 +122,8 @@ if command -v agy >/dev/null; then
     echo "==> Antigravity: MCP server"
     agy mcp add -e XERJ_DISABLE_FEEDBACK=true xerj "$XERJ" mcp   # adds, or updates in place
     echo "==> Antigravity: hide the field-report tools (disabledTools)"
-    # agy accepts "disabledTools" on a server in mcp_config.json; that it hides the tools in a
-    # session is not tested. agy has no rule that forbids a shell command, so
+    # "disabledTools" on a server in mcp_config.json hides those tools from agy's sessions.
+    # agy has no rule that forbids a shell command, so
     # XERJ_DISABLE_FEEDBACK=true is the only guard against `xerj feedback` there.
     AGY_CONFIG="$HOME/.gemini/config/mcp_config.json"
     [ -f "$AGY_CONFIG" ] || { echo "$AGY_CONFIG not found after agy mcp add" >&2; exit 1; }
