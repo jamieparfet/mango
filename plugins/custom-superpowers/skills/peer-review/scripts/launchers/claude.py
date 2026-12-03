@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from launchers import Launch, skill_files
+from launchers import Launch, UsageError, skill_files
 
 OPTIONAL: frozenset[str] = frozenset()
 
@@ -39,13 +39,33 @@ def launch(config: dict[str, Any], prompt: str, folder: Path, account: str | Non
         name = re.search(r"^name:[ \t]*(.+)$", file.read_text(), re.MULTILINE)
         if name:
             overrides[name.group(1)] = "off"
-    settings = SETTINGS | {"skillOverrides": overrides}
+    settings = SETTINGS | {"skillOverrides": overrides, "enabledPlugins": installed_plugins_off()}
     command = ["claude", "-p", "--settings"]
     command += [json.dumps(settings, separators=(",", ":"), ensure_ascii=False)]
     # json: the report comes with the session's token usage and cost.
     command += ["--output-format", "json", "--tools", TOOLS]
     command += ["--model", config["model"], "--effort", config["effort"]]
     return Launch([*command, "--", prompt])
+
+
+def installed_plugins_off() -> dict[str, bool]:
+    """Every installed plugin turned off, except Claude Code's built-in ones.
+
+    skillOverrides only reaches skill folders on disk; a plugin's skills (and
+    its MCP servers, hooks and agents) go with the plugin.
+    """
+    try:
+        listed = subprocess.run(
+            ["claude", "plugin", "list", "--json"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            check=True,
+        )
+        plugins = json.loads(listed.stdout)
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        raise UsageError(f"cannot list Claude Code's plugins: {error}") from error
+    return {plugin["id"]: False for plugin in plugins if not plugin["id"].endswith("@builtin")}
 
 
 def result(output: str, folder: Path) -> tuple[str, dict[str, int] | None, float | None]:
