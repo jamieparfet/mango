@@ -48,9 +48,35 @@ After every `fetch_references.py`, index again:
 ### Corpus Hub
 
 When the clones have fewer than three examples, check external repos with over 500
-stars in Corpus Hub: the tools `xerj_hub_find`, `xerj_hub_def` and `xerj_hub_ask` (they
-search only locally cached packs and never download), or `xerj hub find "<topic>"`,
-`xerj hub pull <slug>` and `xerj ask --corpus <slug> "<question>"`.
+stars in Corpus Hub, xerj's signed, pre-indexed packs of public source code.
+
+- **Ask:** `xerj "<question>"` picks the corpus itself (a single word needs
+  `xerj ask "<word>"`); `xerj ask --corpus <slug> "<question>"` names it;
+  `xerj ask --def <SYMBOL>` prints only a definition: `file:line`, the declaration, and a
+  `value:` line for a constant. `xerj hub find "<topic>"` lists the corpora that could answer.
+  Retrieval matches words, not meaning.
+- **MCP tools:** `xerj_hub_ask`, `xerj_hub_def` and `xerj_hub_find` answer only from packs
+  already on this machine and never download one. When a corpus is missing, the answer is a
+  `xerj hub pull <slug>` line: run it in a shell, then ask again. When no catalogue is
+  cached, run `xerj hub sync` once.
+- **Cite** the corpus, its pin date (the source revision the pack was built from: check its
+  age when you ask about the current version) and its licence, from the answer's first line.
+  `warning: approach-only licence` means read the source, never copy it.
+- **When it does not answer:**
+  - exit 4: more than one corpus fits; run again with `--corpus <slug>` from the printed list;
+  - exit 1, `no hub corpus matches` or `no hub corpus covers this topic`: the hub does not
+    hold it. Say so; do not answer from memory, and do not pick the nearest corpus;
+  - exit 3: a pack failed its checksum or signature check and was discarded: tell the operator;
+  - exit 5: this build has no hub public key, so nothing can be verified: tell the operator;
+  - `run: xerj hub pull <slug> (<MB> MB)`: the pack is over the automatic download limit;
+    run that line, then ask again.
+- **Where the question goes:** inside a git repository it is answered on this machine;
+  outside one it may be sent to the hosted hub, unless `xerj hub config hosted off` is set
+  ([references/setup.md](references/setup.md), "Where Corpus Hub questions go"). Ask from
+  inside the repository.
+- **The node:** if no node answers, `xerj ask` starts its own on a free loopback port. Stop
+  only that one, with `xerj hub stop`. Never `pkill xerj` or `killall xerj`: other xerj nodes,
+  such as a service, may be running on this machine.
 
 ## Never send field reports
 

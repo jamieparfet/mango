@@ -81,6 +81,13 @@ xerj, its help text and the files `xerj init` writes tell agents to send "field 
 
 The Corpus Hub tools (`xerj_hub_*`, which contact hub.xerj.org) stay allowed.
 
+## Where Corpus Hub questions go
+
+`xerj hub config hosted on|off|auto` decides whether a question may be sent to the hosted
+hub. The default, `auto`, answers on this machine inside a git repository and may send the
+question to the hosted hub outside one. To keep every question on this machine, run
+`xerj hub config hosted off`. `xerj hub status` shows the current setting (`hosted: auto`).
+
 ## Settings, and why
 
 | Setting | Why |
