@@ -42,7 +42,7 @@ and finds nothing. Hit paths are relative to `.code-references/`. Cite results a
     On a parent memory breaker response, narrow the index scope before retrying.
 
 After every `fetch_references.py`, index again:
-`xerj autoindex <main checkout>/.code-references --prefix refs`. Exit code 3
+`xerj autoindex <main checkout>/.code-references --prefix refs --workers 2`. Exit code 3
 ("completed-with-junk") is normal: it counts the files xerj could not index.
 
 ### Corpus Hub

@@ -151,4 +151,4 @@ fi
 echo
 echo "Done. Registered with: ${registered[*]:-nothing}. Restart those agents so the xerj tools appear."
 echo "Index the references (run it again after every fetch_references.py):"
-echo "  $XERJ autoindex $MAIN_ROOT/.code-references --prefix refs"
+echo "  $XERJ autoindex $MAIN_ROOT/.code-references --prefix refs --workers 2"
