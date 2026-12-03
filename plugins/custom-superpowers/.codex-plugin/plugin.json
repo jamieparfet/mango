@@ -1,0 +1,5 @@
+{
+  "name": "custom-superpowers",
+  "description": "Workflow skills tuned for these projects: independent peer review of specs, plans and code by another coding agent",
+  "skills": "./skills/"
+}

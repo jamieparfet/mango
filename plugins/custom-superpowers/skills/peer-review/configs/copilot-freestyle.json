@@ -1,0 +1,5 @@
+{
+  "model": "gemini-4-hydrogen",
+  "reasoningEffort": "medium",
+  "contextTier": "default"
+}

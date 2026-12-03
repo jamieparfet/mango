@@ -8,6 +8,11 @@
       "name": "reference-coding",
       "description": "Ground design choices in real mature projects: set up and search a .code-references/ folder of clones",
       "source": "./plugins/reference-coding"
+    },
+    {
+      "name": "custom-superpowers",
+      "description": "Workflow skills tuned for these projects: independent peer review of specs, plans and code by another coding agent",
+      "source": "./plugins/custom-superpowers"
     }
   ]
 }

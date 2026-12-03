@@ -1,0 +1,30 @@
+#:schema https://learn.chatgpt.com/docs/config-schema.json
+# Passed to codex exec as -c arguments by scripts/peer_review.py.
+
+# CHECK THIS!! 
+service_tier = "priority"
+
+model = "gpt-6.2-astra"
+model_reasoning_effort = "max"
+
+approval_policy = "never"
+sandbox_mode = "read-only"
+web_search = "live"
+
+# scripts/peer_review.py turns off the configured MCP servers and the project
+# and user skills at run time. `apps` is Codex's built-in codex_apps server.
+[features]
+apps = false
+plugins = false
+remote_plugin = false
+multi_agent = false
+goals = false
+image_generation = false
+view_image = false
+hooks = false
+browser_use = false
+computer_use = false
+in_app_browser = false
+
+[agents]
+enabled = false

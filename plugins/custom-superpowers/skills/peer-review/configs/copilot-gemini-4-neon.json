@@ -1,0 +1,5 @@
+{
+  "model": "gemini-4-neon",
+  "reasoningEffort": "high",
+  "contextTier": "long_context"
+}
