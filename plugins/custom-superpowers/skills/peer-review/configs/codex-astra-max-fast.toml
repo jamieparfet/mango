@@ -1,5 +1,4 @@
 cli = "codex"
 model = "gpt-6.2-astra"
 effort = "max"
-# CHECK THIS!!
 service_tier = "priority"

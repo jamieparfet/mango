@@ -1,15 +1,15 @@
 ---
 name: peer-review
 description: >
-  Use when an implementation plan is complete and ready for user review,
-  when a plan has been implemented (before its full suites are run), or when the user
-  requests independent peer review of a spec, a plan or code.
+  Use when an implementation plan is complete and ready for the operator's review,
+  when a plan has been implemented (before its full suites are run), or when the
+  operator requests independent peer review of a spec, a plan or code.
 ---
 
 # Peer Review
 
-Offer an independent review by the other coding agent at two handoffs.
-After the user accepts, launch that agent for one kind of review:
+Offer an independent review by another coding agent at two handoffs.
+After the operator picks a config, launch that agent for one kind of review:
 
 | Kind | Reviews | Handoff where it is offered |
 |---|---|---|
@@ -20,26 +20,31 @@ After the user accepts, launch that agent for one kind of review:
 
 ```dot
 digraph when_to_use {
-    "User requested peer review?" [shape=diamond];
+    "Operator requested peer review?" [shape=diamond];
     "At a handoff: plan self-reviewed, or implementation finished?" [shape=diamond];
     "Already offered or declined at this handoff?" [shape=diamond];
+    "Config named?" [shape=diamond];
+    "Ask only for the config" [shape=box];
     "Launch one peer review" [shape=box];
     "Continue current workflow" [shape=box];
     "Offer the review for that handoff" [shape=box];
-    "Wait for the user's decision" [shape=doublecircle];
+    "Wait for the operator's decision" [shape=doublecircle];
 
-    "User requested peer review?" -> "Launch one peer review" [label="yes"];
-    "User requested peer review?" -> "At a handoff: plan self-reviewed, or implementation finished?" [label="no"];
+    "Operator requested peer review?" -> "Config named?" [label="yes"];
+    "Config named?" -> "Launch one peer review" [label="yes"];
+    "Config named?" -> "Ask only for the config" [label="no"];
+    "Ask only for the config" -> "Wait for the operator's decision";
+    "Operator requested peer review?" -> "At a handoff: plan self-reviewed, or implementation finished?" [label="no"];
     "At a handoff: plan self-reviewed, or implementation finished?" -> "Continue current workflow" [label="no"];
     "At a handoff: plan self-reviewed, or implementation finished?" -> "Already offered or declined at this handoff?" [label="yes"];
     "Already offered or declined at this handoff?" -> "Continue current workflow" [label="yes"];
     "Already offered or declined at this handoff?" -> "Offer the review for that handoff" [label="no"];
-    "Offer the review for that handoff" -> "Wait for the user's decision";
+    "Offer the review for that handoff" -> "Wait for the operator's decision";
 }
 ```
 
-The first offer at a handoff is made once, inside the handoff message that
-already exists:
+Make the offer once per handoff, inside the handoff message that already
+exists:
 
 - **`specs-and-plans`:** after `superpowers:writing-plans` finishes its
   self-review: "Would you like a peer review of this plan and its spec
@@ -49,34 +54,29 @@ already exists:
   suites?"
 
 A project's `AGENTS.md` may name the step of its own workflow where each
-offer is made; follow it.
+offer is made, or ask for a repeat (for example, after each `code` report is
+handled); follow it. Otherwise do not repeat the offer or add another gate.
 
 Under the question, write "Reply with the name of the peer review config I
 should use:" and a bullet list: the name of every file in
 [configs/](configs/) without its extension, then these two bullets last:
 
-- "Custom: (reply `custom:` and describe the model/effort)"
+- "Custom: (reply `custom:` and name the CLI, model and effort)"
 - "No peer review"
 
-Launch only when the user names a config or replies `custom:`.
-
-Do not add a separate mandatory gate or repeat the first offer at the same
-handoff, unless the project's `AGENTS.md` asks for a repeat (for example,
-after each `code` report is handled).
-
-Approval to write, implement or merge a plan does not authorize peer
-review. Never launch automatically. An explicit request to review is
-authorization; do not ask again. Reviewing this skill's instructions is
-not authorization to launch its reviewer.
+Launch only when the operator names a config or replies `custom:`. An
+explicit request for a review authorizes it: when it names no config, ask
+only which config, with the same list. Approval to write, implement or
+merge a plan does not authorize a review, and neither does reviewing this
+skill's instructions.
 
 ## How to Request
 
 **1. Select the config.**
 
 Every review names a config: a file in [configs/](configs/), named
-`<cli>-<model>-<effort>` by convention. There is no default: launch only
-with the config the user named. A config holds only what is chosen per
-review:
+`<cli>-<model>-<effort>` by convention. There is no default. A config holds
+only what is chosen per review:
 
 ```toml
 cli = "codex"              # claude, codex or copilot
@@ -90,17 +90,14 @@ Everything else about the command, including the read-only lockdown, is
 built by `scripts/launchers/<cli>.py`; read that file to see exactly what a
 reviewer gets. A key the config's CLI does not take is an error.
 
-Overrides for one review, recorded in the log:
-
-- `--model NAME`, `--effort LEVEL`: when the user names a model or effort
-  no config has. Report unavailable models instead of silently
-  substituting.
-- `--service-tier TIER`: Codex configs only.
-
-On a `custom:` reply, use the config with the CLI the user described and
-pass the rest as overrides. `peer_review.py --print-models` lists the
-models the Copilot account can pick, with the efforts and context tiers
-each supports; it makes no model request.
+`--model NAME`, `--effort LEVEL` and `--service-tier TIER` (Codex only)
+override the config for one review; the log records them. Use them only for
+values the operator named. On a `custom:` reply, take any config of the
+CLI the operator named and pass the model and effort as overrides; a
+Copilot context tier cannot be overridden, so a context no config has needs
+a new file in `configs/`. `peer_review.py --print-models` lists the models,
+efforts and context tiers the Copilot account can use, without a model
+request.
 
 **2. Run the script.**
 
@@ -115,8 +112,8 @@ arguments after `KIND` depend on the kind:
   several specs together in one session, give their paths separated by
   commas, with no spaces.
 - `PLAN`: path to the plan, or `none` for a spec-only review.
-- `CONSTRAINTS`: requirements the user stated that neither document
-  records, in the user's words. Leave it out when there are none.
+- `CONSTRAINTS`: requirements the operator stated that neither document
+  records, in the operator's words. Leave it out when there are none.
 
 `code PLAN BASE_SHA HEAD_SHA DESCRIPTION`
 
@@ -130,21 +127,7 @@ arguments after `KIND` depend on the kind:
 Commit the work before a `code` review: the reviewer sees the commit range
 only.
 
-Each reviewer runs read-only, with no hooks, MCP servers or personal
-skills:
-
-- **Claude** (`launchers/claude.py`): hooks, memory, connectors and MCP
-  servers off, `dontAsk` permissions that allow only Read, Bash, WebFetch,
-  WebSearch and Skill, and the project's and user's skills turned off by
-  name.
-- **Codex** (`launchers/codex.py`): a read-only sandbox, no approvals, its
-  plugin, app, agent and browser features off, and the project's and
-  user's skills and every configured MCP server turned off one by one.
-- **Copilot** (`launchers/copilot.py`): a temporary `COPILOT_HOME` that holds only the current login,
-  and no `COPILOT_*`, `GH_*` or `GITHUB_*` environment variable, so it loads
-  no personal skills, MCP servers, hooks, plugins or instructions; it does
-  load the checkout's `AGENTS.md`. It gets the tools bash, view, rg and glob.
-  It needs a `copilot login` to github.com.
+A Copilot review needs `copilot login` to github.com.
 
 Add `--print-command` before `KIND` to print the config's name and the
 reviewer's command without launching it, or `--print-prompt` (no config
@@ -171,36 +154,25 @@ then prints the report, a line of `=`, and
 
 ## The log
 
-The script records every review it launches, finished or failed, in one
-file: `<start time, UTC>.json` in `$XDG_STATE_HOME/peer-review/logs/`
+The script records every review it launches, finished or failed, in
+`$XDG_STATE_HOME/peer-review/logs/<start time, UTC>.json`
 (`~/.local/state/peer-review/logs/` when `XDG_STATE_HOME` is not set), for
-every project. The file holds the kind, reviewer, config, model, effort,
-the Codex service tier or Copilot context tier, the overrides given, the account the reviewer
-was logged in as, the checkout and branch, the spec and plan
-or the plan and commit range, the `DESCRIPTION` or `CONSTRAINTS` text you
-passed, the seconds it took, the exit status, the verdict, the number of
-findings, the token usage, the cost when the reviewer reports one (only Claude does), and the report. `--print-prompt` and `--print-command` launch nothing
-and record nothing.
+every project: the settings and overrides, the account, the inputs you
+passed, the time it took, the exit status, the verdict, the tokens, the
+cost when the reviewer reports one, and the report. `--print-prompt` and
+`--print-command` record nothing.
 
 ## Handle the report
 
 If the script exited non-zero, report the command, exit status and output
-to the user, and stop. A failed review is not a clean result.
+to the operator, and stop. A failed review is not a clean result.
 
 Otherwise follow [handle-the-report.md](handle-the-report.md), which the
 script printed after the report. It is the only guide for a report: do
-not load `superpowers:receiving-code-review` in its place. In short:
-
-- A true finding is not yet a reason to change anything. Rule on each
-  one: is it true, does real use reach it, what happens when it does,
-  and what would the fix cost.
-- Each finding gets one outcome: **Fix**, **Decline** with a one-line
-  reason, or **Operator's decision** with the trade-off and your
-  recommendation.
-- The reviewer's labels do not choose the outcome.
+not load `superpowers:receiving-code-review` in its place.
 
 One request produces one review. A re-review after corrections, a second
-opinion, or a debate needs a new user request. A "peer review" in answer
+opinion, or a debate needs a new request from the operator. A "peer review" in answer
 to a repeat question the project's `AGENTS.md` asks is such a request.
 
 A `code` peer review does not replace implementation tests or the
