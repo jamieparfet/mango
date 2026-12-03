@@ -1,0 +1,11 @@
+{
+  "name": "jamies-plugins",
+  "owner": { "name": "jamieparfet" },
+  "plugins": [
+    {
+      "name": "reference-coding",
+      "description": "Ground design choices in real mature projects before building them",
+      "source": "./plugins/reference-coding"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "jamies-plugins",
+  "interface": { "displayName": "Jamie's Plugins" },
+  "plugins": [
+    {
+      "name": "reference-coding",
+      "source": { "source": "local", "path": "./plugins/reference-coding" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}
