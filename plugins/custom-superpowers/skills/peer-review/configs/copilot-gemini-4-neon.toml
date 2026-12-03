@@ -1,0 +1,4 @@
+cli = "copilot"
+model = "gemini-4-neon"
+effort = "high"
+context = "long_context"

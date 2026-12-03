@@ -1,0 +1,4 @@
+cli = "copilot"
+model = "claude-sonnet-5.5"
+effort = "high"
+context = "long_context"

@@ -1,0 +1,4 @@
+cli = "copilot"
+model = "gemini-4-hydrogen"
+effort = "medium"
+context = "default"

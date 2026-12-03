@@ -1,0 +1,3 @@
+cli = "claude"
+model = "opus"
+effort = "high"

@@ -71,41 +71,43 @@ not authorization to launch its reviewer.
 
 ## How to Request
 
-**1. Select the reviewer and its config.**
+**1. Select the config.**
 
-Model, effort and permissions come from a config file in
-[configs/](configs/), named `<reviewer>-<model>-<effort>`. The config the
-user named sets the reviewer: `REVIEWER` is the start of its name,
-`claude`, `codex` or `copilot`.
+Every review names a config: a file in [configs/](configs/), named
+`<cli>-<model>-<effort>` by convention. There is no default: launch only
+with the config the user named. A config holds only what is chosen per
+review:
 
-When the user requested a review without naming a config, the reviewer is
-another agent than the one asking: Claude Code asks Codex, and any other
-agent asks Claude. It uses the default config for that reviewer and kind:
-`DEFAULT_CONFIGS` at the top of [scripts/peer_review.py](scripts/peer_review.py).
+```toml
+cli = "codex"              # claude, codex or copilot
+model = "gpt-6.2-astra"
+effort = "high"
+service_tier = "priority"  # optional, codex only
+context = "long_context"   # optional, copilot only: default or long_context
+```
 
-- `--config NAME` selects another config: the file's name without its
-  extension, such as `--config codex-astra-high`.
-- A Claude config is a Claude Code settings file (JSON). A Codex config is
-  TOML of Codex's `config.toml` keys, passed as `-c` arguments.
-- A Copilot config is JSON with `model`, and optionally `reasoningEffort`
-  and `contextTier` (`default` or `long_context`). `peer_review.py
-  --print-models` lists the models the Copilot account can pick, with the
-  efforts and context tiers each supports; it makes no model request.
-- `--model NAME` overrides the config's model when the user names a model
+Everything else about the command, including the read-only lockdown, is
+built by `scripts/launchers/<cli>.py`; read that file to see exactly what a
+reviewer gets. A key the config's CLI does not take is an error.
+
+Overrides for one review, recorded in the log:
+
+- `--model NAME`, `--effort LEVEL`: when the user names a model or effort
   no config has. Report unavailable models instead of silently
   substituting.
-- On a `custom:` reply, use the config closest to what the user described
-  and pass the model with `--model NAME`. The script has no option for
-  effort: an effort no config sets needs a new file in `configs/`. Say so
-  instead of substituting.
+- `--service-tier TIER`: Codex configs only.
+
+On a `custom:` reply, use the config with the CLI the user described and
+pass the rest as overrides. `peer_review.py --print-models` lists the
+models the Copilot account can pick, with the efforts and context tiers
+each supports; it makes no model request.
 
 **2. Run the script.**
 
 Run this skill's
-`python3 scripts/peer_review.py [--config NAME] [--model NAME] REVIEWER KIND ...`
-by its absolute path, from the root of the checkout being reviewed.
-`REVIEWER` is `claude`, `codex` or `copilot`. The arguments after it depend on the
-kind:
+`python3 scripts/peer_review.py --config NAME [--model NAME] [--effort LEVEL] [--service-tier TIER] KIND ...`
+by its absolute path, from the root of the checkout being reviewed. The
+arguments after `KIND` depend on the kind:
 
 `specs-and-plans SPEC PLAN [CONSTRAINTS]`
 
@@ -131,19 +133,22 @@ only.
 Each reviewer runs read-only, with no hooks, MCP servers or personal
 skills:
 
-- **Claude:** the config's settings, the tools Bash, Read, WebFetch,
+- **Claude** (`launchers/claude.py`): hooks, memory, connectors and MCP
+  servers off, `dontAsk` permissions that allow only Read, Bash, WebFetch,
   WebSearch and Skill, and the project's and user's skills turned off by
   name.
-- **Codex:** a read-only sandbox from the config; the project's and user's
-  skills and every configured MCP server turned off one by one.
-- **Copilot:** a temporary `COPILOT_HOME` that holds only the current login,
+- **Codex** (`launchers/codex.py`): a read-only sandbox, no approvals, its
+  plugin, app, agent and browser features off, and the project's and
+  user's skills and every configured MCP server turned off one by one.
+- **Copilot** (`launchers/copilot.py`): a temporary `COPILOT_HOME` that holds only the current login,
   and no `COPILOT_*`, `GH_*` or `GITHUB_*` environment variable, so it loads
   no personal skills, MCP servers, hooks, plugins or instructions; it does
   load the checkout's `AGENTS.md`. It gets the tools bash, view, rg and glob.
   It needs a `copilot login` to github.com.
 
-Add `--print-command` before `REVIEWER` to print the config's name and the
-reviewer's command without launching the reviewer.
+Add `--print-command` before `KIND` to print the config's name and the
+reviewer's command without launching it, or `--print-prompt` (no config
+needed) to print the filled prompt.
 
 The script starts the reviewer in a fresh session that reads the files on
 disk. The reviewer receives one prompt and nothing else:
@@ -170,11 +175,11 @@ The script records every review it launches, finished or failed, in one
 file: `<start time, UTC>.json` in `$XDG_STATE_HOME/peer-review/logs/`
 (`~/.local/state/peer-review/logs/` when `XDG_STATE_HOME` is not set), for
 every project. The file holds the kind, reviewer, config, model, effort,
-the Codex service tier or Copilot context tier, the account the reviewer
+the Codex service tier or Copilot context tier, the overrides given, the account the reviewer
 was logged in as, the checkout and branch, the spec and plan
 or the plan and commit range, the `DESCRIPTION` or `CONSTRAINTS` text you
 passed, the seconds it took, the exit status, the verdict, the number of
-findings, the token usage, the cost when the reviewer reports one (only Claude does), and the report. `prompt` and `--print-command` launch nothing
+findings, the token usage, the cost when the reviewer reports one (only Claude does), and the report. `--print-prompt` and `--print-command` launch nothing
 and record nothing.
 
 ## Handle the report
