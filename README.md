@@ -69,3 +69,5 @@ Project files: the "Threat model" section of the project's `AGENTS.md`, which se
 - `copying-from-langfuse`: copy Langfuse's UI files into the project with every difference recorded, and merge later Langfuse commits into the copies with `langfuse_sync.py`.
 
 Project files: `ui/AGENTS.md`, which the skills read for the frontend's commands and rules; and, optionally, `<frontend folder>/.langfuse-copies.toml` (the Langfuse clone and extra folders that hold copies; its keys are in the docstring of `langfuse_sync.py`). Every script command takes `--app <folder>`. The Langfuse clone comes from `reference-coding` (`managing-code-references`).
+
+Tests for `langfuse_sync.py`: `uv run --with pytest pytest plugins/frontend-work/tests`.
