@@ -23,18 +23,18 @@ command, so there `searching-github` falls back to the `gh` CLI.
 
 ## Install
 
-Clone the repository once, anywhere, and run the commands below from its root:
+Clone the repository once, anywhere, and run the commands below from the folder
+you cloned it into (the paths resolve to absolute paths when a plugin is added):
 
 ```bash
 git clone https://github.com/jamieparfet/mango.git
-cd mango
 ```
 
 Claude Code (a local folder is read in place: edits apply at the next session
 or after `/reload-plugins`):
 
 ```bash
-claude plugin marketplace add "$PWD"
+claude plugin marketplace add ./mango
 claude plugin install reference-coding@mango
 claude plugin install custom-superpowers@mango
 ```
@@ -42,7 +42,7 @@ claude plugin install custom-superpowers@mango
 Codex (copies the plugin into its cache: reinstall after edits):
 
 ```bash
-codex plugin marketplace add "$PWD"
+codex plugin marketplace add ./mango
 codex plugin add reference-coding@mango
 codex plugin add custom-superpowers@mango
 ```
@@ -50,8 +50,8 @@ codex plugin add custom-superpowers@mango
 Antigravity (no marketplace command; copies the plugin: rerun after edits):
 
 ```bash
-agy plugin install "$PWD/plugins/reference-coding"
-agy plugin install "$PWD/plugins/custom-superpowers"
+agy plugin install "./mango/plugins/reference-coding"
+agy plugin install "./mango/plugins/custom-superpowers"
 ```
 
 ## Adding a plugin
