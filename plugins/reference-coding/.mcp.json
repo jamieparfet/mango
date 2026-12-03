@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "github-readonly": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": {
+        "X-MCP-Tools": "search_code,search_repositories,get_file_contents,get_commit",
+        "X-MCP-Readonly": "true"
+      },
+      "headersHelper": "printf '{\"Authorization\":\"Bearer %s\"}' \"$(gh auth token)\"",
+      "http_headers": {
+        "X-MCP-Tools": "search_code,search_repositories,get_file_contents,get_commit",
+        "X-MCP-Readonly": "true"
+      },
+      "http_headers_helper": "printf '{\"Authorization\":\"Bearer %s\"}' \"$(gh auth token)\""
+    }
+  }
+}

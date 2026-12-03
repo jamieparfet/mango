@@ -53,8 +53,9 @@ Read the code. Do not answer from memory, from your trained data, or from a proj
    - `--glob '!.git'`: but not the clones' `.git` folders.
 
    Where `rg` is not installed, use `grep -rn "<pattern>" .code-references`.
-3. When the clones have fewer than three examples, search GitHub. Only projects
-   with over 500 stars count.
+3. When the clones have fewer than three examples, say how many you found and
+   where you searched, and offer to search GitHub. Search it only after the
+   operator's yes, as the `searching-github` skill says.
 
 Open each hit and read the passage around it. Verify the line number and what
 the code actually does before citing it.
@@ -63,7 +64,7 @@ the code actually does before citing it.
 
 1. **At least three real examples.** Find at least three projects that make
    this choice. Cite each one by `path:line`, with paths starting at
-   `.code-references/`, or by URL for GitHub. If fewer than three projects make
+   `.code-references/`, or by permalink for GitHub. If fewer than three projects make
    the choice, say how many you found and where you searched.
 2. **Each project's reason.** Say why each project does it, quoting its code,
    docs, comments, commit message or AGENTS.md. If no source gives a reason,
