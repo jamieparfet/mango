@@ -23,8 +23,8 @@ command, so there `searching-github` falls back to the `gh` CLI.
 
 ## Install
 
-Clone the repository once, anywhere, and run the commands below from the folder
-you cloned it into (the paths resolve to absolute paths when a plugin is added):
+Clone the repository once, anywhere. Run the commands below from the same folder
+where you ran `git clone` (the plugins store `./mango` as an absolute path):
 
 ```bash
 git clone https://github.com/jamieparfet/mango.git
