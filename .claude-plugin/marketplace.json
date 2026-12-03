@@ -13,6 +13,11 @@
       "name": "custom-superpowers",
       "description": "Workflow skills tuned for these projects: independent peer review of specs, plans and code by another coding agent",
       "source": "./plugins/custom-superpowers"
+    },
+    {
+      "name": "frontend-work",
+      "description": "Frontend skills: browser review, Storybook stories, React component guidelines, and copying and syncing Langfuse's UI",
+      "source": "./plugins/frontend-work"
     }
   ]
 }

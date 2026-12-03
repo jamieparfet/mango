@@ -18,6 +18,7 @@ Claude Code (reads the plugins from the clone: edits apply at the next session o
 claude plugin marketplace add ./mango
 claude plugin install reference-coding@mango
 claude plugin install custom-superpowers@mango
+claude plugin install frontend-work@mango
 ```
 
 Codex (copies the plugins into its cache: reinstall after edits):
@@ -26,6 +27,7 @@ Codex (copies the plugins into its cache: reinstall after edits):
 codex plugin marketplace add ./mango
 codex plugin add reference-coding@mango
 codex plugin add custom-superpowers@mango
+codex plugin add frontend-work@mango
 ```
 
 Antigravity (no marketplace command; copies the plugins: rerun after edits):
@@ -33,6 +35,7 @@ Antigravity (no marketplace command; copies the plugins: rerun after edits):
 ```bash
 agy plugin install ./mango/plugins/reference-coding
 agy plugin install ./mango/plugins/custom-superpowers
+agy plugin install ./mango/plugins/frontend-work
 ```
 
 ## Adding a plugin
@@ -57,3 +60,12 @@ The plugin starts an MCP server, `github-readonly`: GitHub's hosted server, limi
 - `peer-review`: an independent review of a spec, a plan or code by another agent (Claude, Codex or Copilot), offered at the handoffs and launched only with the operator's yes.
 
 Project files: the "Threat model" section of the project's `AGENTS.md`, which sets how high the reviewer's bar for a finding is.
+
+### frontend-work
+
+- `frontend-browser-review`: check a user-visible change in the browser with the Playwright MCP tools before signoff.
+- `storybook`: write Storybook stories (CSF Next) for components.
+- `react-component-guidelines`: props, composition and styling rules for React components.
+- `copying-from-langfuse`: copy Langfuse's UI files into the project with every difference recorded, and merge later Langfuse commits into the copies with `langfuse_sync.py`.
+
+Project files: `ui/AGENTS.md`, which the skills read for the frontend's commands and rules; and, optionally, `<frontend folder>/.langfuse-copies.toml` (the Langfuse clone and extra folders that hold copies; its keys are in the docstring of `langfuse_sync.py`). Every script command takes `--app <folder>`. The Langfuse clone comes from `reference-coding` (`managing-code-references`).
