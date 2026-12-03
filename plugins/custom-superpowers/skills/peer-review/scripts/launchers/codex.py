@@ -67,11 +67,19 @@ def launch(config: dict[str, Any], prompt: str, folder: Path, account: str | Non
     # --skip-git-repo-check: codex exec refuses a directory that is not a git
     # repository even when it is trusted in ~/.codex/config.toml.
     # --json: stdout is Codex's events, one JSON object per line, with each turn's token usage.
-    command = ["codex", "exec", *config_args(SETTINGS | chosen), "--skip-git-repo-check", "--json"]
+    settings = config_args(SETTINGS | chosen)
+    command = ["codex", "exec", *settings, "--skip-git-repo-check", "--json"]
     command += ["-c", f"skills.config=[{skills}]", "-o", str(folder / "report")]
+    # List the servers with the review's own settings: with plugins off, a
+    # plugin's server is not loaded, and `-c mcp_servers.<name>.enabled=false`
+    # for a server no config file defines makes Codex reject the config
+    # ("invalid transport").
     try:
         listed = subprocess.run(
-            ["codex", "mcp", "list", "--json"], stdout=subprocess.PIPE, text=True, check=True
+            ["codex", *settings, "mcp", "list", "--json"],
+            stdout=subprocess.PIPE,
+            text=True,
+            check=True,
         )
     except (OSError, subprocess.CalledProcessError) as error:
         raise UsageError(f"cannot list Codex's MCP servers: {error}") from error
