@@ -44,8 +44,15 @@ Read the code. Do not answer from memory, from your trained data, or from a proj
 
 1. When xerj is set up (its `xerj_*` tools are available, or `xerj` is on PATH),
    search with it first, as the `using-xerj` skill says.
-2. Otherwise, or when xerj finds nothing relevant, search `.code-references/`
-   with `grep -rn`.
+2. Otherwise, or when xerj finds nothing relevant, search the clones with
+   `rg -n --hidden --no-ignore-parent --glob '!.git' "<pattern>" .code-references`,
+   from the main checkout:
+   - `--no-ignore-parent`: the project's `.gitignore` ignores `.code-references/*`,
+     so without it `rg` searches nothing. Each clone's own `.gitignore` still applies.
+   - `--hidden`: also search hidden files in the clones, such as `.github/`.
+   - `--glob '!.git'`: but not the clones' `.git` folders.
+
+   Where `rg` is not installed, use `grep -rn "<pattern>" .code-references`.
 3. When the clones have fewer than three examples, search GitHub. Only projects
    with over 500 stars count.
 
