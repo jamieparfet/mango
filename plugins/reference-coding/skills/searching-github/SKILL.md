@@ -1,6 +1,6 @@
 ---
 name: searching-github
-description: Search public GitHub code for examples, in projects with over 500 stars, through the read-only github-readonly MCP server or the gh CLI. Use when the operator asks to search GitHub for how other projects do something, or approves a GitHub search another skill offered. Never search GitHub without the operator's yes.
+description: Search public GitHub code for examples, in projects with over 100 stars, through the read-only github-readonly MCP server or the gh CLI. Use when the operator asks to search GitHub for how other projects do something, or approves a GitHub search another skill offered. Never search GitHub without the operator's yes.
 ---
 
 # Searching GitHub
@@ -30,12 +30,12 @@ question; a new question, or queries well beyond the ones offered, needs a new y
    `gh search code "<words>" --language <language> --limit 30 --json repository,path,url`.
    Both use GitHub's legacy code search: no regex, and results can differ from github.com.
    Narrow with `language:`, `filename:`, `extension:` or `org:` rather than long queries.
-2. **Keep projects with over 500 stars.** Code search cannot filter on stars, so look the
+2. **Keep projects with over 100 stars.** Code search cannot filter on stars, so look the
    repositories up. MCP: one `search_repositories` call with a `repo:<owner>/<repo>`
    qualifier per repository returns each one's `stargazers_count`. CLI:
    `gh api repos/<owner>/<repo> --jq .stargazers_count`. Drop the rest. To find candidate
-   projects first instead: `search_repositories` with `"<topic>" stars:>500`, or
-   `gh search repos "<topic>" --stars ">500" --sort stars`, then search code in each.
+   projects first instead: `search_repositories` with `"<topic>" stars:>100`, or
+   `gh search repos "<topic>" --stars ">100" --sort stars`, then search code in each.
 3. **Read the code at a fixed commit.** Get the commit: MCP `get_commit` with `sha: "HEAD"`;
    CLI `gh api repos/<owner>/<repo>/commits/HEAD --jq .sha`. Then read the file at that
    commit: MCP `get_file_contents` with `ref` set to the commit; CLI
@@ -48,7 +48,7 @@ question; a new question, or queries well beyond the ones offered, needs a new y
 
 For each example: the project and its stars, the permalink, what the code does, and why
 the project does it, quoting its code, comments or docs ("reason not stated" when no
-source gives one). Say which queries you ran and how many projects with over 500 stars
+source gives one). Say which queries you ran and how many projects with over 100 stars
 they found.
 
 When a project is a good example for more than this question and the project you work

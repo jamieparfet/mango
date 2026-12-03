@@ -5,7 +5,7 @@ description: Set up, add to, fetch, refresh and size a project's .code-reference
 
 # Managing `.code-references/`
 
-`.code-references/` holds clones of other projects that the `find-code-references`
+`.code-references/` holds clones of other projects that the `finding-code-references`
 skill cites. The clones are git-ignored and never committed. Each is a clone of the
 latest upstream commit (or the manifest's `rev`), depth 1, with large media and data
 files removed and `.git` kept. They live only in the **main checkout**: a worktree has
@@ -17,7 +17,7 @@ The project's own files in that folder are tracked:
 |---|---|
 | `manifest.toml` | The list of clones: upstream URL, an optional pinned `rev`, mode and the files removed after cloning, as tables named by folder. Its format is in the docstring of `scripts/fetch_references.py`. |
 | `INDEX.md` | What each clone is a good example of and which are for study only. Its "About this project" section says who uses the project, who builds it, how it ships and which reasons do not carry over. |
-| `surveys/` | Surveys saved by `find-code-references`. |
+| `surveys/` | Surveys saved by `finding-code-references`. |
 | `.xerjignore` | What xerj leaves out of its index (see the `using-xerj` skill). |
 
 The scripts are in this skill's `scripts/` folder; `<skill>` below is the folder this

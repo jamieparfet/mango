@@ -47,7 +47,7 @@ After every `fetch_references.py`, index again:
 
 ### Corpus Hub
 
-When the clones have fewer than three examples, check external repos with over 500
+When the clones have fewer than three examples, check external repos with over 100
 stars in Corpus Hub, xerj's signed, pre-indexed packs of public source code.
 
 - **Ask:** `xerj "<question>"` picks the corpus itself (a single word needs

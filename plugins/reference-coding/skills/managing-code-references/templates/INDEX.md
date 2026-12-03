@@ -5,7 +5,7 @@ Read this file before citing them.
 
 ## About this project
 
-The find-code-references skill checks each project's reasons against this section
+The finding-code-references skill checks each project's reasons against this section
 (rule 3). Fill in every line.
 
 - Who uses it:

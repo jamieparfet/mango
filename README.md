@@ -1,4 +1,4 @@
-# jamies-plugins
+# mango
 
 Skills for coding agents, one plugin per folder under `plugins/`. Each plugin
 works in Claude Code, Codex and Antigravity: it carries one manifest per
@@ -7,7 +7,7 @@ shares one `skills/` folder.
 
 | Plugin | Skills |
 |---|---|
-| `reference-coding` | `find-code-references`: ground design choices in real mature projects<br>`managing-code-references`: set up, fetch and refresh a project's `.code-references/` clones<br>`using-xerj`: install, index and search the clones with xerj<br>`searching-github`: search GitHub code, only with the operator's yes |
+| `reference-coding` | `finding-code-references`: ground design choices in real mature projects<br>`managing-code-references`: set up, fetch and refresh a project's `.code-references/` clones<br>`using-xerj`: install, index and search the clones with xerj<br>`searching-github`: search GitHub code, only with the operator's yes |
 
 Skills hold no project facts. A project keeps its own in tracked files; for
 `reference-coding`, `.code-references/manifest.toml` and `INDEX.md`, created by
@@ -24,21 +24,21 @@ Claude Code (a local folder is read in place: edits apply at the next session
 or after `/reload-plugins`):
 
 ```bash
-claude plugin marketplace add /home/research/jamies-plugins
-claude plugin install reference-coding@jamies-plugins
+claude plugin marketplace add /home/research/mango
+claude plugin install reference-coding@mango
 ```
 
 Codex (copies the plugin into its cache: reinstall after edits):
 
 ```bash
-codex plugin marketplace add /home/research/jamies-plugins
-codex plugin add reference-coding@jamies-plugins
+codex plugin marketplace add /home/research/mango
+codex plugin add reference-coding@mango
 ```
 
 Antigravity (no marketplace command; copies the plugin: rerun after edits):
 
 ```bash
-agy plugin install /home/research/jamies-plugins/plugins/reference-coding
+agy plugin install /home/research/mango/plugins/reference-coding
 ```
 
 ## Adding a plugin

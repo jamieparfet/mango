@@ -1,5 +1,5 @@
 ---
-name: find-code-references
+name: finding-code-references
 description: Ground every choice of structure, name, convention or mechanism in real mature projects before proposing or building it. Use when designing, planning or implementing anything in the project that involves such a choice - a folder, module, file name, term, model, field, API shape, config key, library pattern or workflow - and when the operator asks what other projects do.
 ---
 
