@@ -15,11 +15,53 @@ outside the repository.
 
 xerj is set up when the `xerj_*` tools are available or `xerj` is on PATH, and
 `xerj search --prefix refs "<any word>"` answers instead of failing. If not, or to
-upgrade xerj or change how it runs, read [references/setup.md](references/setup.md).
+upgrade xerj or change how it runs, read [references/setup.md](references/setup.md) (the
+lexical node any machine can run). A node with embedding and rerank services, such as
+Catalyst's, is set up and sized as [references/semantic-setup.md](references/semantic-setup.md) says.
 
-When the node is gone (after a reboot or suspend), do nothing: the next `xerj search`,
-`def` or `mcp` call starts it again with the same flags and data directory, and the index
-is kept. Do not set `XERJ_NO_AUTOSTART`.
+When `XERJ_URL` is not set or names `localhost`, the node runs on this machine: when it is
+gone (after a reboot or suspend), do nothing: the next `xerj search`, `def` or `mcp` call
+starts it again with the same flags and data directory, and the index is kept. Do not set
+`XERJ_NO_AUTOSTART`. When `XERJ_URL` names another machine (Catalyst's: `http://inference.lab:9200`),
+nothing starts it from here: check it as
+[references/semantic-setup.md](references/semantic-setup.md), "Status and diagnostics", says.
+
+## Indexing
+
+Index `.code-references/` with exactly this command, from any folder, after every fetch or
+refresh of the clones and only when the operator has authorized indexing:
+
+```bash
+xerj autoindex <main checkout>/.code-references --url "${XERJ_URL:-http://localhost:9200}" \
+  --prefix refs --plan skip-data --workers 4
+```
+
+`--url` is needed because `autoindex`, unlike `search` and `mcp`, ignores `XERJ_URL`; it takes
+the key from `XERJ_API_KEY`. The files are read on this machine and sent to the node.
+
+- `--plan skip-data` is always there. Without it, autoindex turns every CSV, SQL, SQLite,
+  JSONL and spreadsheet file inside the clones into an index of its own. On Catalyst, 153 of
+  the node's 202 indices were such files (test databases, price fixtures, migrations), each
+  held open by the node and each searched by every `prefix: refs` query. Never use
+  `--plan code-and-docs` instead: it keeps only languages xerj parses and Markdown-like prose,
+  so `.json`, `.yaml`, `.toml`, `.vue`, `.css`, `.mdx` and `.ipynb` files (`package.json`,
+  `pyproject.toml`, Vue components, notebooks) would disappear from the index.
+- `--plan skip-data` drops data files by extension only. autoindex still sniffs content, so a
+  `.txt` of price rows, a JSON redirect map or a Markdown file with a table can become an index
+  of its own. Exclude such folders in `.xerjignore`, and exclude documents explicitly there
+  (`*.csv`, `*.pptx`, `*.docx`, `*.pdf`, ...): xerj counts Office files, PDFs and email as prose.
+  `xerj autoindex ... --dry-run` lists every dataset it would make before anything is indexed.
+- The first `--plan skip-data` run over an index built without it exits 4 and lists the files
+  it would drop. Run the same command once more with `--drop-indexed` added.
+- `--workers 4`: see [references/setup.md](references/setup.md), "Settings, and why".
+- `.code-references/.xerjignore` (tracked) says what else stays out, on top of each clone's
+  own `.gitignore`. Use directory patterns (`**/testdata/`) rather than extensions: xerj still
+  walks every file under a directory that only an extension rule excludes. A pattern that
+  fits any project's clones (lock files, translations, test data) also goes in the template
+  the `managing-code-references` skill copies (`templates/xerjignore`). Files of one clone
+  that nobody should read, such as one repo's bundled editor or saved model outputs, go in
+  that clone's `exclude` list in `manifest.toml` instead: they are deleted after cloning, so
+  grep does not see them either.
 
 ## Searching local clones with MCP
 

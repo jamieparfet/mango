@@ -36,6 +36,13 @@ done
 
 registered=()
 
+# A node on another machine (references/semantic-setup.md): the shell sets XERJ_URL and
+# XERJ_AUTH. Claude Code's MCP servers inherit the shell's environment; Codex's and
+# Antigravity's get these written into their registrations.
+MCP_ENV=(XERJ_DISABLE_FEEDBACK=true)
+[ -n "${XERJ_URL:-}" ] && MCP_ENV+=("XERJ_URL=$XERJ_URL")
+[ -n "${XERJ_AUTH:-}" ] && MCP_ENV+=("XERJ_AUTH=$XERJ_AUTH")
+
 if command -v claude >/dev/null; then
     echo "==> Claude Code: MCP server (user scope: nothing is written into the repository)"
     if claude mcp get xerj >/dev/null 2>&1; then
@@ -75,7 +82,8 @@ if command -v codex >/dev/null; then
     if codex mcp get xerj >/dev/null 2>&1; then
         echo "already registered"
     else
-        codex mcp add xerj --env XERJ_DISABLE_FEEDBACK=true -- "$XERJ" mcp
+        codex_env=(); for e in "${MCP_ENV[@]}"; do codex_env+=(--env "$e"); done
+        codex mcp add xerj "${codex_env[@]}" -- "$XERJ" mcp
     fi
     echo "==> Codex: hide the field-report tools (disabled_tools)"
     # Codex removes the tools named in [mcp_servers.<name>].disabled_tools. The key is inserted
@@ -120,7 +128,8 @@ fi
 
 if command -v agy >/dev/null; then
     echo "==> Antigravity: MCP server"
-    agy mcp add -e XERJ_DISABLE_FEEDBACK=true xerj "$XERJ" mcp   # adds, or updates in place
+    agy_env=(); for e in "${MCP_ENV[@]}"; do agy_env+=(-e "$e"); done
+    agy mcp add "${agy_env[@]}" xerj "$XERJ" mcp   # adds, or updates in place
     echo "==> Antigravity: hide the field-report tools (disabledTools)"
     # "disabledTools" on a server in mcp_config.json hides those tools from agy's sessions.
     # agy has no rule that forbids a shell command, so
@@ -140,7 +149,13 @@ fi
 [ ${#registered[@]} -gt 0 ] || echo "WARN: no claude, codex or agy on PATH: no MCP server registered" >&2
 
 echo "==> Node"
-if curl -s -o /dev/null -m 2 http://localhost:9200; then
+case "${XERJ_URL:-}" in
+    ""|http://localhost:*|http://127.0.0.1:*|https://localhost:*|https://127.0.0.1:*) remote="" ;;
+    *) remote="$XERJ_URL" ;;
+esac
+if [ -n "$remote" ]; then
+    echo "XERJ_URL is $remote: the node runs there (references/semantic-setup.md); none started here"
+elif curl -s -o /dev/null -m 2 http://localhost:9200; then
     echo "a node already answers on http://localhost:9200: left as it is"
 else
     echo "starting: loopback only, no auth (--insecure), lexical embeddings (the default)"
@@ -151,4 +166,4 @@ fi
 echo
 echo "Done. Registered with: ${registered[*]:-nothing}. Restart those agents so the xerj tools appear."
 echo "Index the references (run it again after every fetch_references.py):"
-echo "  $XERJ autoindex $MAIN_ROOT/.code-references --prefix refs --workers 2"
+echo "  $XERJ autoindex $MAIN_ROOT/.code-references --url \"\${XERJ_URL:-http://localhost:9200}\" --prefix refs --plan skip-data --workers 4"

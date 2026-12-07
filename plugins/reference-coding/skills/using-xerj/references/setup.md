@@ -6,18 +6,19 @@ folder (the parent of this `references/` folder).
 
 ## Two setups
 
-| | Lexical (what `install_xerj.sh` starts) | Semantic (embedding and rerank services) |
+| | Lexical (this file) | Semantic ([semantic-setup.md](semantic-setup.md)) |
 |---|---|---|
 | Search | Words only: use the identifiers and terms the code uses | Words and meaning, with reranked results |
 | Needs | Nothing else | An OpenAI-compatible embeddings endpoint, and a Cohere-compatible rerank endpoint for reranking |
 | Node | `xerj --detach --insecure --data-dir ~/xerj-data`: no auth, loopback only | A user service from `xerj service install`, with API-key auth and a `xerj.toml` config |
 | Indexing | Fast | Slower: every passage is sent to the embeddings endpoint |
+| Memory | Small | About 4 KB per passage for the vectors alone, all held in memory ([semantic-setup.md](semantic-setup.md), "Memory") |
 
 Find out which one a machine runs from the node's config: `[embedding] mode = "proxy"`
 in its `xerj.toml` means semantic. `xerj service status` shows whether the node runs as
 a service and with which flags.
 
-### Lexical setup
+## Lexical setup
 
 1. If `.code-references/` has no clones, fetch them (the `managing-code-references` skill).
 2. `bash <skill>/scripts/install_xerj.sh`, from inside the repository. Safe to run again. It:
@@ -29,44 +30,15 @@ a service and with which flags.
      - Codex: `codex mcp add xerj ...`, `disabled_tools` in `~/.codex/config.toml`, and a
        `forbidden` rule for `xerj feedback` in `~/.codex/rules/default.rules`;
      - Antigravity: `agy mcp add xerj ...`, and `disabledTools` in `~/.gemini/config/mcp_config.json`;
-   - starts the node, unless one already answers on port 9200.
-3. Index the clones with the command the script prints:
-   `xerj autoindex <main checkout>/.code-references --prefix refs --workers 2`. The first run takes
-   minutes to tens of minutes, depending on the size of the clones. Exit code 3
-   ("completed-with-junk") is normal: it counts the files xerj could not index.
+   - starts the node, unless one already answers on port 9200 or `XERJ_URL` names another
+     machine ([semantic-setup.md](semantic-setup.md)).
+3. Index the clones with the command in the skill's "Indexing" section, which the script
+   also prints. The first run takes minutes to tens of minutes, depending on the size of the
+   clones. Exit code 3 ("completed-with-junk") is normal: it counts the files xerj could not index.
 4. Restart the agents, so the `xerj_*` MCP tools appear.
 
 To keep the node running across reboots, run it as a service instead:
 `xerj service install --insecure --data-dir ~/xerj-data --port 9200`.
-
-### Semantic setup
-
-Use it when the machine has embedding and rerank services. Fetch the clones first, as in
-lexical step 1, then:
-
-1. Run `install_xerj.sh` first, for the binary and the agent registrations. If no node
-   answers yet it starts a lexical one: stop it before the next step.
-2. Write the node's config, `~/.xerj/node/xerj.toml`:
-   ```toml
-   [embedding]
-   mode = "proxy"
-   default_endpoint = "http://<embeddings host>/v1/embeddings"
-   default_model = "<embedding model>"
-   batch_size = 64
-   timeout_ms = 30000
-
-   [rerank.cohere]
-   api_key = "<key the rerank endpoint expects>"
-   endpoint = "http://<rerank host>/v1/rerank"
-   ```
-3. Install the node as a user service, without `--insecure`:
-   `xerj service install --config ~/.xerj/node/xerj.toml --port 9200 --data-dir ~/.xerj/node`.
-   The node then needs an API key; the `xerj` CLI picks up the admin key the node
-   publishes (`~/.xerj/node/admin.key`) and says so on stderr.
-4. Index and restart the agents, as in lexical steps 3 and 4. `autoindex` stores the text in `semantic_text` fields
-   and the node embeds it; `--no-semantic` skips that.
-
-Changing the embedding mode does not re-embed an existing index: index again.
 
 ## Field reports
 
@@ -96,7 +68,8 @@ question to the hosted hub outside one. To keep every question on this machine, 
 | `--workers 4` on every `autoindex` | The default (one worker per core, 12 here) overloads the node and the embedding service: a run of `.code-references/` with 12 workers hit the embedding service's concurrency limit (HTTP 429) and the node's 3 GB write-memory budget, and aborted. 8 workers was also tried after adding 32 concurrencyLimit on llama-swap, and it was way too slow. |
 | Data directory outside the repository | `~/xerj-data` (lexical) or `~/.xerj/node` (semantic): autoindex never indexes the index, and git never sees it. |
 | Lexical rather than the built-in `neural` mode | Tried on one 5.6 MB repo: neural found better files for 3 of 6 queries, worse for 1 and about the same for 2, ran over 30 minutes without finishing (stuck 15 minutes on one 745 KB JSON file) against 12 seconds for lexical, and fails node start-up when its model does not load. The semantic setup uses an external embedding service instead. |
-| `.code-references/.xerjignore` (tracked) | xerj reads it from the root of the indexed folder. It skips minified files, source maps, SVGs, lock files, `locale/` folders and fixture data. On top of that xerj skips `node_modules`, `vendor`, `dist`, `build`, images, fonts, binaries, hidden files, `.git`, and anything a clone's own `.gitignore` ignores. |
+| `--plan skip-data` on every `autoindex` | Leaves out data files (csv, tsv, jsonl, ndjson, sqlite, db, xlsx, xls, sql) and binary data formats (parquet, npy, hdf5 ...), each of which autoindex otherwise makes into an index of its own. `code-and-docs` was rejected: it drops `.json`, `.yaml`, `.toml`, `.vue`, `.css`, `.mdx` and `.ipynb` too (`engine/crates/xerj-autoindex/src/budget.rs`, `keep` and `classify`). |
+| `.code-references/.xerjignore` (tracked) | gitignore syntax. xerj reads a `.xerjignore` in every folder it walks, and it outranks `.gitignore`. It skips minified files, source maps, SVGs, lock files, translations, recorded HTTP cassettes, snapshot files and test-data folders. On top of that xerj skips `node_modules`, `vendor`, `dist`, `build`, images, fonts, binaries, hidden files (they cannot be re-included), `.git`, and anything a clone's own `.gitignore` ignores. `xerj autoindex ... --dry-run` prints which rule pruned what. |
 | Not used: `xerj init` | It writes `AGENTS.md`, `.mcp.json` and two skills into the repository, and each of them tells agents to send field reports automatically. |
 | Not used: `xerj corpus`, `--with-model` | `xerj corpus` makes its own clones in `~/.xerj-code`, duplicating `.code-references/`. |
 

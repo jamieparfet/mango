@@ -1,8 +1,32 @@
+# What xerj leaves out of its index of the clones (gitignore syntax). Prefer folder patterns:
+# xerj still walks every file under a folder that only an extension rule excludes.
+# Data files (csv, sqlite, jsonl, ...) are left out by `autoindex --plan skip-data`.
 *.min.js
 *.min.css
 *.map
 *.svg
 *.lock
-**/locale/**
+package-lock.json
+pnpm-lock.yaml
+*.snap
+**/locale/
+**/locales/
+**/i18n/
 **/fixtures/**/*.json
 **/fixtures/**/*.yaml
+**/testdata/
+**/test_data/
+**/TestData/
+**/cassettes/
+**/__snapshots__/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.pptx
+*.docx
+*.dotx
+*.eml
+*.mht
+*.xsd
+*.pdf
