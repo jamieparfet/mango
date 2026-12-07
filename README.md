@@ -66,6 +66,7 @@ Project files: the "Threat model" section of the project's `AGENTS.md`, which se
 - `frontend-browser-review`: check a user-visible change in the browser with the Playwright MCP tools before signoff.
 - `storybook`: write Storybook stories (CSF Next) for components.
 - `react-component-guidelines`: props, composition and styling rules for React components.
+- `building-prototypes`: build options for a page's open design choice inside the real app (`src/prototypes/<topic>/<option>.tsx`, a development-only switcher), hand over their URLs, and build the operator's pick; `setting-up.md` installs the switcher in a Vite and TanStack Router frontend.
 - `copying-from-langfuse`: copy Langfuse's UI files into the project with every difference recorded, and merge later Langfuse commits into the copies with `langfuse_sync.py`.
 
 Project files: `ui/AGENTS.md`, which the skills read for the frontend's commands and rules; and, optionally, `<frontend folder>/.langfuse-copies.toml` (the Langfuse clone and extra folders that hold copies; its keys are in the docstring of `langfuse_sync.py`). Every script command takes `--app <folder>`. The Langfuse clone comes from `reference-coding` (`managing-code-references`).

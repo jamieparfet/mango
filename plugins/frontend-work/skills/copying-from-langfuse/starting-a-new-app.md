@@ -56,3 +56,6 @@ differences). Langfuse's `ui/` and `design-system/` primitives come in with the
 first file that imports them. Record every intentional difference in the copy's
 header; `scripts/langfuse_sync.py` merges later Langfuse commits into them (it
 looks in the app's `src`, `.storybook`, `public` and `packages`).
+
+Once the shell works, set up prototypes (`building-prototypes`, `setting-up.md`)
+so the first page's open design choices are built as options in the app.

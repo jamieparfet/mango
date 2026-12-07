@@ -62,9 +62,8 @@ seed scripts or insert rows by hand.
    - broken responsive behavior on narrow widths
 7. Read the console (`browser_console_messages`). A new error or warning is a
    finding.
-8. Save screenshots under the screenshot folder, in
-   `<kind>/<task>/`, where `<kind>` is the kind of work (for example
-   `component`, `page`, `prototype`) and `<task>` names the change.
+8. Take screenshots (`browser_take_screenshot`) to see the page for
+   yourself. Send the operator screenshots only when they ask for them.
 9. If the page changed materially, compare the resulting UI state against the
    intended behavior from the task or existing patterns.
 10. If a Playwright MCP session fails, inspect the Playwright output folder and
@@ -79,8 +78,7 @@ Report:
 3. Any visible regressions or follow-up risks
 4. If review was blocked, exactly what prevented browser verification
 5. The working URL of the checkout that was changed (with that checkout's own
-   web port, as the status command prints it), with the exact click-path steps,
-   and the screenshot paths
+   web port, as the status command prints it), with the exact click-path steps
 
 ## Scope Notes
 
