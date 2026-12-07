@@ -196,7 +196,15 @@ What a full run of `.code-references/` looked like on 2026-12-07 (llama-swap pro
   --max-num-batched-tokens 8192`: at most 8 passages and 8192 tokens per step.
 - **llama-swap's log fills** with `handleAPIEvents sendBuffer full` and `capture id already
   exists`: its request capture and event feed cannot keep up. Harmless.
-- **Memory:** the node held 17 GB resident (15 GB heap) during the run, far under its cap.
+- **Memory:** the node held 17 GB resident (15 GB heap) during the run and peaked at 32.7 GB.
+  After the run and a few semantic and reranked searches: 30 GB resident, 22 GB heap.
+- **Result:** 2 h 11 min (7889 s) for 126,401 files: 1,490,142 records in 81 indices, 47 code
+  files set aside as over the 8 MiB document limit, exit 3 (`completed-with-junk`, normal).
+  The graph phase wrote 256,577 edges to `.xerj-memory-code-references-edges`.
+- **llama-swap's request list can show requests running for 400+ seconds** that finished long
+  ago: it drops completion events while its event buffer is full. A page reload clears them.
+  xerj gives up on any embedding call after `timeout_ms` (30 s) and logs a retry, so a request
+  with no retry in xerj's log is not stuck.
 
 Not tried yet, for the next full run: raise `--max-num-batched-tokens` (for example 32768) and
 `--max-num-seqs` on the embed variants in llama-swap's config (the operator's file); pass
