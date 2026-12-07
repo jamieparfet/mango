@@ -1,6 +1,6 @@
 ---
 name: using-xerj
-description: Install, run, index and search with xerj, the local search engine over a project's .code-references/ clones, for Claude Code, Codex and Antigravity. Use for requests such as "use Xerj hybrid" and when searching .code-references/ while xerj is set up, when setting xerj up or upgrading it, when its index needs refreshing after the clones changed, or when xerj or its xerj_* tools fail.
+description: Install, run, index and search with xerj, the local search engine over a project's .code-references/ clones, for Claude Code, Codex and Antigravity. Use whenever searching .code-references/ while xerj is set up (and for "use Xerj hybrid"), when setting xerj up or upgrading it, when its index needs refreshing after the clones changed, or when xerj or its xerj_* tools fail.
 ---
 
 # Using xerj
@@ -16,15 +16,21 @@ outside the repository.
 xerj is set up when the `xerj_*` tools are available or `xerj` is on PATH, and
 `xerj search --prefix refs "<any word>"` answers instead of failing. If not, or to
 upgrade xerj or change how it runs, read [references/setup.md](references/setup.md) (the
-lexical node any machine can run). A node with embedding and rerank services, such as
-Catalyst's, is set up and sized as [references/semantic-setup.md](references/semantic-setup.md) says.
+lexical node any machine can run). The operator's node, with embedding and rerank services
+on `inference.lab`, is set up and sized as [references/semantic-setup.md](references/semantic-setup.md) says.
 
-When `XERJ_URL` is not set or names `localhost`, the node runs on this machine: when it is
-gone (after a reboot or suspend), do nothing: the next `xerj search`, `def` or `mcp` call
-starts it again with the same flags and data directory, and the index is kept. Do not set
-`XERJ_NO_AUTOSTART`. When `XERJ_URL` names another machine (Catalyst's: `http://inference.lab:9200`),
-nothing starts it from here: check it as
-[references/semantic-setup.md](references/semantic-setup.md), "Status and diagnostics", says.
+**Which node.** The operator's node runs on `inference.lab`, and `XERJ_URL` must be
+`http://inference.lab:9200` (with `XERJ_API_KEY` and `XERJ_AUTH` set). Check with
+`echo $XERJ_URL`. If it is unset or names `localhost`, the session is misconfigured: stop and
+tell the operator. Never start a local node (`xerj --detach`, `xerj service install`), never
+index into one, and ignore xerj's own messages that suggest starting one: a local node would be
+empty. Check the remote node as [references/semantic-setup.md](references/semantic-setup.md),
+"Status and diagnostics", says.
+
+On an installation with only a lexical node ([references/setup.md](references/setup.md)), an
+unset `XERJ_URL` means the node runs on this machine: when it is gone (after a
+reboot or suspend), the next `xerj search`, `def` or `mcp` call starts it again with the same
+flags and data directory. Do not set `XERJ_NO_AUTOSTART`.
 
 ## Indexing
 
@@ -40,7 +46,7 @@ xerj autoindex <main checkout>/.code-references --url "${XERJ_URL:-http://localh
 the key from `XERJ_API_KEY`. The files are read on this machine and sent to the node.
 
 - `--plan skip-data` is always there. Without it, autoindex turns every CSV, SQL, SQLite,
-  JSONL and spreadsheet file inside the clones into an index of its own. On Catalyst, 153 of
+  JSONL and spreadsheet file inside the clones into an index of its own. On the operator's node, 153 of
   the node's 202 indices were such files (test databases, price fixtures, migrations), each
   held open by the node and each searched by every `prefix: refs` query. Never use
   `--plan code-and-docs` instead: it keeps only languages xerj parses and Markdown-like prose,
@@ -65,30 +71,36 @@ the key from `XERJ_API_KEY`. The files are read on this machine and sent to the 
 
 ## Searching local clones with MCP
 
-In the agent's tool picker, find the tools from the `xerj` server. Claude Code exposes names such as `mcp__xerj__xerj_search`. The examples below are **tool arguments**. Pass the object directly to the named tool. If the host has no Xerj MCP connection, the CLI equivalents for the first two lookups are `xerj search --prefix refs "<words>"` and `xerj def --prefix refs "<symbol>"`.
+In the agent's tool picker, find the tools from the `xerj` server. Claude Code exposes names such as `mcp__xerj__xerj_search` and may list them as deferred: load them with ToolSearch `select:mcp__xerj__xerj_hybrid_search,mcp__xerj__xerj_def,mcp__xerj__xerj_references,mcp__xerj__xerj_search` before deciding xerj is not available. The examples below are **tool arguments**: pass the object directly to the named tool. Without an MCP connection, use the CLI: `xerj search --prefix refs "<words>"` and `xerj def --prefix refs "<symbol>"`.
 
-**“Use Xerj hybrid” on Catalyst.** For a question, use the local embedding and reranking services together. If the project is unspecified, run the broad keyword lookup below to find candidate indexes. Select one relevant exact index at a time and use `xerj_map` to identify its semantic field. For field `body`, call `xerj_hybrid_search` with the following arguments, replacing `<index>` and every `<question>`. Keep source text available for reranking. Xerj supplies the embedding using the node's configured model; no separate embedding call is needed.
+### A question: hybrid search with reranking, on every relevant index
+
+This is the default for any question about how something is done, wherever the node has embedding and rerank services. A keyword search alone misses code that words things differently.
+
+1. **Choose the indices.** Each clone `.code-references/<group>/<repo>/` has one index holding its code and docs: `refs-<group>-<repo>-docs`, all lowercase, with `_` turned into `-` (`trading/nautilus_trader` is `refs-trading-nautilus-trader-docs`, `trading/QuantDinger` is `refs-trading-quantdinger-docs`). Read `.code-references/INDEX.md` and choose every clone the question could concern; do not narrow the list with a keyword search first. Do not list indices with `xerj_map` on a pattern: its answer is too large for an agent's tool output, and its summary form leaves indices out. Other `refs-*` indices without `-docs` hold data files xerj sniffed; skip them.
+2. **Search each chosen index** with `xerj_hybrid_search`, one index per call (a wildcard semantic search can exceed the server's memory budget), replacing `<index>` and every `<question>`:
 
 ```json
-{"index":"<index>","queries":[{"query":{"match":{"body":"<question>"}}},{"query":{"semantic":{"field":"body","query":"<question>","k":20}}}],"fusion":"rrf","size":8,"rerank":{"query":"<question>","provider":"cohere","model":"rerank-v3.5","window":20},"max_tokens":3000}
+{"index":"<index>","queries":[{"query":{"match":{"body":"<question>"}}},{"query":{"semantic":{"field":"body","query":"<question>","k":20}}}],"fusion":"rrf","size":8,"rerank":{"query":"<question>","provider":"cohere","model":"rerank-v3.5","window":20,"timeout_ms":30000},"max_tokens":3000}
 ```
 
-On Catalyst, `cohere` selects the API format of the reranker on `inference.lab`. Confirm `_xerj.embed_mode == "proxy"` and `_rerank.applied == true`. If reranking fails, report the error or `_rerank.reason` and label any fallback results accurately. On another installation, use that operator's configured provider and model.
+   Copy this JSON as it is: change only `<index>` and `<question>`. Never drop the `semantic` query or the `rerank` object, and never pass a pattern (`refs-trading-*`) as `index`: without them the call quietly turns into a keyword search.
+3. **Check each response:** `_xerj.embed_mode` is `"proxy"` and `_rerank.applied` is `true`. A response without `_rerank`, or with the hint code `lexical_on_semantic_text` in `_xerj.hints`, was a keyword search: fix the call and run it again. Compare reranked scores across indices to pick the best hits.
+
+The node embeds the question itself; there is no separate embedding call. `timeout_ms` is the rerank stage's budget: xerj's default is 10 s, and reranking 20 code passages takes about 9 s on `inference.lab`, so without it about half the calls come back unreranked (`_rerank.reason` "deadline exceeded"). `cohere` is the reranker's API format on `inference.lab`; on another installation use that operator's provider and model. The embedding and rerank models run only when the operator has started them: if the call fails or `_rerank.applied` is `false`, say so with the error or `_rerank.reason`, fall back to `xerj_search` below, and label those results as keyword-only.
+
+### Other lookups
 
 | What you have | MCP tool and arguments |
 |---|---|
-| Words, a phrase, or a question about several repositories | Start with `xerj_search`: `{"prefix":"refs","query":"extract trading strategy rules and parameters from source code with an LLM into a structured schema","size":8}`. This ranks by words and returns matching passages. |
 | An exact identifier | `xerj_def`: `{"prefix":"refs","symbol":"<identifier>"}` finds declarations. Then `xerj_references` with the same arguments finds lines mentioning it. Check the source to distinguish real calls from comments or unrelated same-named symbols. |
-| Several independent lookups | `xerj_batch_search`: `{"prefix":"refs","queries":[{"query":"<first question>","_source":["path"]},{"query":"<second question>","_source":["path"]}]}`. Keep `"_source":["path"]` on every query: without it each hit carries the whole file, and an item over 32 MiB fails as `response_too_large`. Inspect each result's status separately. |
-| A question expressed differently from the source | Take one exact `_index` from a broad search hit. Call `xerj_map` with `{"index":"<exact index>"}` and identify its `semantic_text` field. Then use `xerj_semantic_search`: `{"index":"<exact index>","field":"<semantic field>","query":"<question>","k":8,"_source":["path"]}`. Meaning-based retrieval depends on the node's embedding backend. |
-| Both distinctive terms and a conceptual question | Call `xerj_hybrid_search` on one mapped index. For a semantic field named `body`: `{"index":"<exact index>","queries":[{"query":{"match":{"body":"<terms>"}}},{"query":{"semantic":{"field":"body","query":"<question>","k":8}}}],"fusion":"rrf","size":8,"_source":["path"]}`. This combines the two rankings. |
-| An existing embedding vector | Use `xerj_vector_search` with `index`, the mapped vector `field`, and a numeric `query_vector` from the compatible model. For a text question, use the semantic tool. |
-
-Use `prefix:"refs"` for cross-project keyword or symbol discovery. For semantic and hybrid calls use one exact index per call: a wildcard semantic search can exceed the server's memory budget. For a filter or field-specific keyword query, inspect `xerj_map` first and pass the clause as `query_dsl` to `xerj_search` in place of the plain `query`.
-
-**Reranking** reorders candidates already retrieved. When the node has a configured reranker, add `"rerank":{"provider":"cohere","model":"<configured rerank model>","window":20}` to the plain-text search. Keep the matching passage available to the reranker. Check `_rerank.applied` before using its scores. A reranker cannot recover a candidate outside its window.
+| Exact words across all projects, or the fallback when the models are not running | `xerj_search`: `{"prefix":"refs","query":"<words>","size":8}`. Ranks by words only and returns matching passages. |
+| Several independent keyword lookups | `xerj_batch_search`: `{"prefix":"refs","queries":[{"query":"<first>","_source":["path"]},{"query":"<second>","_source":["path"]}]}`. Keep `"_source":["path"]` on every query: without it each hit carries the whole file, and an item over 32 MiB fails as `response_too_large`. Inspect each result's status separately. |
+| A filter or a field-specific query | Inspect `xerj_map` first and pass the clause as `query_dsl` to `xerj_search` in place of `query`. |
 
 **Verify the result.** Open the returned path under the main checkout's `.code-references/`. Start at `match_line` when present. A response limited to `_source:["path"]` gives a file to inspect; locate the passage before citing a line. Include the project path and verified line in the answer.
+
+**Handing the search to another agent.** A subagent does not inherit this skill. Its brief says to load the `using-xerj` skill and search with the hybrid recipe above, or contains that recipe in full (steps 1 to 3 and the JSON). A brief that names only `rg` or `grep` is a defect.
 
 **Other collections.** `xerj_code_search` takes a named Xerj corpus. `xerj_memory_recall` takes an agent-memory namespace. For a relationship graph, use `xerj_brain_overview` for the named brain and `xerj_brain_ego` for a known node. To search Hub packs, see below. Searching the existing local clones only requires retrieval calls. Refresh the index after clone changes when the operator authorizes indexing.
 

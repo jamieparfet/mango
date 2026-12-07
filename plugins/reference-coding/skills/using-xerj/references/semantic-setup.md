@@ -65,7 +65,7 @@ How each client finds the node:
 | `xerj search`, `def` | `XERJ_URL`, `XERJ_API_KEY` |
 | `xerj mcp` | `XERJ_URL`, `XERJ_AUTH` (the whole header, `ApiKey <key>`) (`engine/crates/xerj-mcp/src/lib.rs:73-92`) |
 | `xerj autoindex` | `--url` only, never `XERJ_URL` (`engine/crates/xerj-autoindex/src/cli.rs:391-392`); `XERJ_API_KEY` |
-| Claude Code | Catalyst's tracked `.mcp.json` runs `xerj mcp` with no `env`: the server inherits `XERJ_URL` and `XERJ_AUTH` from the shell Claude Code was started from |
+| Claude Code | the project's tracked `.mcp.json` runs `xerj mcp` with no `env`: the server inherits `XERJ_URL` and `XERJ_AUTH` from the shell Claude Code was started from |
 | Antigravity | `~/.gemini/config/mcp_config.json`, `mcpServers.xerj.env`: the three variables written out, plus `disabledTools` |
 | Codex | no xerj MCP server registered |
 

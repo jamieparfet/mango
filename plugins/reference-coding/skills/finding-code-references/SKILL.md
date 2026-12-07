@@ -42,9 +42,26 @@ Read the code. Do not answer from memory, from your trained data, or from a proj
 
 ## How to search
 
-1. When xerj is set up (its `xerj_*` tools are available, or `xerj` is on PATH),
-   search with it first, as the `using-xerj` skill says.
-2. Otherwise, or when xerj finds nothing relevant, search the clones with
+Search with xerj first. Do not run `rg` or `grep` on the clones until a xerj call has failed
+or found nothing relevant.
+
+1. **xerj.** Load the `using-xerj` skill and follow its "Searching" section. Its tools come from
+   the `xerj` MCP server (Claude Code: `mcp__xerj__xerj_hybrid_search`,
+   `mcp__xerj__xerj_def`, `mcp__xerj__xerj_references`, `mcp__xerj__xerj_search`; when they are
+   listed as deferred, load them with ToolSearch first). Without the MCP server, the `xerj` CLI
+   on PATH does the same. For a question, that is, in short:
+   - from `.code-references/INDEX.md`, choose every clone the question could concern; the
+     index of `.code-references/<group>/<repo>/` is `refs-<group>-<repo>-docs`, lowercase, `_`
+     turned into `-` (`refs-trading-nautilus-trader-docs`);
+   - on each, `xerj_hybrid_search` with
+     `{"index":"<index>","queries":[{"query":{"match":{"body":"<question>"}}},{"query":{"semantic":{"field":"body","query":"<question>","k":20}}}],"fusion":"rrf","size":8,"rerank":{"query":"<question>","provider":"cohere","model":"rerank-v3.5","window":20,"timeout_ms":30000},"max_tokens":3000}`;
+   - copy that JSON as it is, one exact index per call, and check `_xerj.embed_mode` is
+     `"proxy"` and `_rerank.applied` is `true`; without them it was only a keyword search.
+
+   For an exact identifier, `xerj_def` and `xerj_references` with `{"prefix":"refs","symbol":"<identifier>"}`.
+   If `XERJ_URL` is unset, stop and tell the operator (the `using-xerj` skill,
+   "Which node").
+2. **Only when xerj is not set up, a xerj call failed, or it found nothing relevant**, search the clones with
    `rg -n --hidden --no-ignore-parent --glob '!.git' "<pattern>" .code-references`,
    from the main checkout:
    - `--no-ignore-parent`: the project's `.gitignore` ignores `.code-references/*`,
@@ -56,6 +73,10 @@ Read the code. Do not answer from memory, from your trained data, or from a proj
 3. When the clones have fewer than three examples, say how many you found and
    where you searched, and offer to search GitHub. Search it only after the
    operator's yes, as the `searching-github` skill says.
+
+**Handing the search to another agent.** A subagent does not inherit this skill or
+`using-xerj`. Put step 1 in its brief: tell it to load `using-xerj` and search with its hybrid
+recipe, or paste the recipe above. A brief that gives only the `rg` command is a defect.
 
 Open each hit and read the passage around it. Verify the line number and what
 the code actually does before citing it.
