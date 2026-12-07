@@ -225,3 +225,15 @@ indices were deleted and rebuilt with the new name:
    for any index left that is not `refs-`.
 2. Set `default_model` in `xerj.toml`, then `ssh inference.lab systemctl --user restart xerj`.
 3. With the models running, index as the skill's "Indexing" section says.
+
+## Reranking speed
+
+xerj sends a reranked search's whole window (20 passages, each cut to 1200 characters) to the
+reranker in one request, and gives the rerank stage 10 s unless the call sets
+`rerank.timeout_ms` (at most 60000; there is no node-wide setting). On 2026-12-07 the 4B
+reranker ran with `--max-num-seqs 2`, scoring two passages per step: a call took 9-10 s, and
+about half came back with `_rerank.reason` "deadline exceeded" (llama-swap logs 499). Raising
+it to `--max-num-seqs 32` in `qwen3_rerank_args` (`llama-swap.d/models-qwen3.yaml`) brought a
+call to 1.1-1.4 s. `--max-num-batched-tokens` stays 8192: a window is about 8-9k tokens, so a
+call takes two steps, and the same args start the 0.6B reranker at 15% GPU, which a larger cap
+could keep from starting. The skill's recipe still passes `"timeout_ms":30000` for a busy GPU.
