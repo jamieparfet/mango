@@ -15,7 +15,7 @@ export function groupPrototypes(paths: string[]): PrototypeTopic[] {
   }
   return [...byTopic.entries()]
     .sort(([a], [b]) => byName(a, b))
-    .map(([topic, options]) => ({ topic, options: options.toSorted(byName) }));
+    .map(([topic, options]) => ({ topic, options: options.sort(byName) }));
 }
 
 function byName(a: string, b: string) {

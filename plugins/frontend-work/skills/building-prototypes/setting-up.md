@@ -114,9 +114,10 @@ tsconfig's `exclude`.
 
 ## 5. Check it
 
-1. Typecheck, lint, the unit tests and the story tests, with the project's
+1. Start the dev server, which generates the route tree with the two new
+   routes, and open `/prototypes`: it shows "No prototypes".
+2. Typecheck, lint, the unit tests and the story tests, with the project's
    commands from `ui/AGENTS.md`.
-2. Start the dev server and open `/prototypes`: it shows "No prototypes".
 3. Add a throwaway option, `src/prototypes/check/option-a.tsx`, that renders
    the text `prototype-check`, and open `/prototypes/check/option-a`: the
    switcher bar shows above it. Make it throw: the error shows below the

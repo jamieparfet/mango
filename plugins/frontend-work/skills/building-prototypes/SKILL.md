@@ -92,16 +92,17 @@ round, change or add options in the same topic folder.
 
 Continue in the worktree and branch that hold the options.
 
-1. Move the files you keep out of the topic folder with `git mv`, changing
+1. In the topic folder, remove the chosen option's fields that come from
+   `sample.ts`, and its imports of it: sample data never moves into
+   `src/features/`, and `src/features/` may not import `src/prototypes/`.
+2. Move the files you keep out of the topic folder with `git mv`, changing
    only their import paths, and commit the move by itself: git follows a
    file's history only while a commit leaves its content mostly unchanged.
    The chosen option becomes the page component, a named export under
    `src/features/<feature>/components/`; its `_` parts go beside it.
-2. Build the page by the project's rules: its route under `src/routes/`, the
+3. Build the page by the project's rules: its route under `src/routes/`, the
    state a reload should keep in search params, stories for the moved
    components, tests.
-3. A field that came from `sample.ts` stays off the real page. Sample data
-   never moves into `src/features/`.
 4. Delete the topic folder in the same commit as the build, and the Langfuse
    copies and packages that only the other options used (knip lists them).
 5. Leave the setup (`src/features/prototyping/` and the `prototypes*`
