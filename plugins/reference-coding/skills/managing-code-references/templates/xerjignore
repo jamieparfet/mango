@@ -30,3 +30,9 @@ pnpm-lock.yaml
 *.mht
 *.xsd
 *.pdf
+*.json
+!package.json
+!tsconfig*.json
+!langgraph.json
+!components.json
+!manifest.json
