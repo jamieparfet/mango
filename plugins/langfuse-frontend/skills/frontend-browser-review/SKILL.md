@@ -12,9 +12,8 @@ Use this skill when a change affects what users see or do in the browser.
 
 ## Start Here
 
-- Read ui/AGENTS.md for the commands and rules of the frontend.
-- Use the Playwright MCP tools (`mcp__playwright__browser_*`) and nothing else. Never write a substitute browser script. If the tools are not loaded, load them with ToolSearch; if they cannot be loaded, say so and mark the check unconfirmed.
-- Never offer the operator a screenshot; let them see the change in the browser themselves.
+- Read the frontend folder's AGENTS.md (for example `ui/AGENTS.md`). This skill takes from it and from the root one: the start command, the status command (it prints each checkout's host and ports), and the command that copies the main checkout's data into a worktree. When a command or the browser tools are missing, use the `setting-up-a-langfuse-frontend` skill.
+- Use the Playwright MCP server's browser tools (`browser_navigate`, `browser_resize` …; in Claude Code their names start `mcp__playwright__`) and nothing else. Never write a substitute browser script. If the tools are not loaded, load them (in Claude Code, with ToolSearch); if they cannot be loaded, say so and mark the check unconfirmed.
 
 ## When To Use It
 
@@ -39,15 +38,16 @@ look, and the change is user-visible, check it yourself.
 
 ## Prefill Test Data First
 
-Most flows are only reviewable against meaningful data. When the project has a
-command that copies the main checkout's data into a worktree, run it before
-opening the browser. Do not hand-write
-seed scripts or insert rows by hand.
+Most flows are only reviewable against meaningful data. Before opening the
+browser in a worktree, run the project's command that copies the main
+checkout's data into it. Do not hand-write seed scripts or insert rows by
+hand.
 
 ## Review Loop
 
 1. Start the app with its start command as a background command unless
-   its status command shows it already running. Stop it when you are done.
+   its status command shows it already running. Leave it running when you
+   finish: the URL in your report has to work.
 2. Open the primary changed flow with the Playwright MCP tools, on the web port
    of the checkout you changed (or the Storybook port for a component story).
 3. Exercise the main happy path affected by the change.
@@ -63,7 +63,8 @@ seed scripts or insert rows by hand.
 7. Read the console (`browser_console_messages`). A new error or warning is a
    finding.
 8. Take screenshots (`browser_take_screenshot`) to see the page for
-   yourself. Send the operator screenshots only when they ask for them.
+   yourself. Never offer them to the operator, who looks in the browser; send
+   one only when they ask.
 9. If the page changed materially, compare the resulting UI state against the
    intended behavior from the task or existing patterns.
 10. If a Playwright MCP session fails, inspect the Playwright output folder and

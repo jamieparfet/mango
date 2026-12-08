@@ -3,8 +3,14 @@
 Each rewrite a Langfuse file needs in a project built on Vite, TanStack Router
 and the `radix-ui` package, with a before (Langfuse) and an after (the project).
 Use them when copying (`copying-a-component.md`, step 2) and
-when a sync conflicts on one of these lines (`syncing-with-langfuse.md`,
-step 5).
+when a sync conflicts on one of these lines (the `syncing-with-langfuse`
+skill, step 5). There are three kinds:
+
+| Kind | Who makes it | Header bullet |
+|---|---|---|
+| Normalization | The script, and you by hand when copying | None |
+| API recipes | You | One per recipe applied |
+| Hand ports | You, at every sync | One per ported API difference |
 
 ## Normalization
 
@@ -12,10 +18,11 @@ Pure-text renames of Langfuse's `@radix-ui/react-<name>` imports to the
 `radix-ui` package, for a project whose `package.json` depends on `radix-ui`.
 `langfuse_sync.py`'s `normalize` makes exactly these, then runs the app's oxfmt
 (Langfuse formats with oxfmt, its `web/.oxfmtrc.json`), before it compares or
-merges; so they never conflict and get no header bullet. Make the same renames
+merges; so they get no header bullet, and conflict only where the textual rewrite
+missed one. Make the same renames
 by hand when copying, then run the project's format command. Every other import is kept as Langfuse writes it
 (`@/src/…`, `@langfuse/icons`): it resolves to the same file in the project
-("Folders mirror Langfuse's").
+(`SKILL.md`, "Where a copy goes").
 
 | Langfuse | Project |
 |---|---|
@@ -35,9 +42,9 @@ by hand when copying, then run the project's format command. Every other import 
 - The rewrite of uses is textual: a bare imported name inside a string or a
   comment is rewritten too. Check such a line by hand.
 
-Kept as Langfuse writes them, never normalized or removed: `"use client"`,
-`forwardRef`, `eslint-disable` comments, and the layer containers
-(`useLayerContainer`, with no `z-50`).
+Nothing else is normalized or removed. What a copy keeps as Langfuse writes it
+(`"use client"`, `forwardRef`, `eslint-disable` comments, the layer
+containers) is listed in `copying-a-component.md`, step 2.3.
 
 ## API recipes
 
@@ -101,6 +108,11 @@ const handleSelectPage = (key: string) => {
 };
 ```
 
+Only `useRouter` → `useNavigate` and `router.push(x)` → `void navigate({ to: x })`
+are this recipe. This copy also leaves out `href` and disabled entries and
+folds `onChange` into `handleSelectPage`: separate differences, each its own
+bullet under `Changes:`.
+
 ### `router.query` → route params and search
 
 A dynamic segment (`[projectId]` in Next's path) is a route param; a query
@@ -154,40 +166,18 @@ onClick={() => {
 }}
 ```
 
-## Folders mirror Langfuse's
-
-A copied file lives at Langfuse's path with `web/src/` replaced by `<app>/src/`,
-and keeps Langfuse's file name and case. The app's `tsconfig.json` and
-`vite.config.ts` resolve `@/src/*` to `<app>/src/*`, `@langfuse/icons` to
-`<app>/src/icons` and `@langfuse/shared` to `<app>/packages/shared/src`, so
-every import is kept as Langfuse writes it and resolves to the same file (a
-project may place the icons and shared packages elsewhere: its aliases say
-where):
-
-| Langfuse | Project |
-|---|---|
-| `web/src/components/ui/Calendar.tsx` | `<app>/src/components/ui/Calendar.tsx` |
-| `web/src/components/design-system/<Name>/<Name>.tsx` | `<app>/src/components/design-system/<Name>/<Name>.tsx` |
-| `web/src/context/LayerContext/` | `<app>/src/context/LayerContext/` |
-| `web/src/hooks/<hook>.ts` | `<app>/src/hooks/<hook>.ts` |
-| `web/src/utils/<util>.ts` (`tailwind.ts`) | `<app>/src/utils/<util>.ts` (`tailwind.ts`) |
-| `packages/icons` (`@langfuse/icons`): `src/create-icon.tsx`, the generated index | `<app>/src/icons/` (`@langfuse/icons`): `create-icon.tsx`, `index.tsx` re-exporting `generated/` |
-| `packages/icons/scripts/generate.cjs` | `<app>/packages/icons/scripts/generate.cjs` (`npm run generate:icons`) |
-| `packages/shared/src/<p>` (`@langfuse/shared`): `utils/stringChecks.ts`, `index.ts` | `<app>/packages/shared/src/<p>` (`@langfuse/shared`), only the exports a copy imports |
-| `web/src/features/<feature>/` (`app-shell/`) | `<app>/src/features/<feature>/` (`app-shell/`) |
-
-A CSS module (`*.module.css`) stays beside the component that imports it, as
-in Langfuse.
-
 ## Hand ports
 
-A project may keep a dependency at a newer major than Langfuse's, with the
-operator's OK first: it means a hand port on every sync. Where it does, a copy cannot take Langfuse's lines as they are: a sync reads
-`git diff <recorded>..<sha> -- <source>` and ports each change to the
-project's major by hand (`syncing-with-langfuse.md`, step 8), and every ported
-API difference is a `Changes:` bullet.
+A hand port is a copy that uses a dependency at a newer major than Langfuse's,
+so it cannot take Langfuse's lines as they are. To find the project's, compare
+its `package.json` with Langfuse's `web/package.json` at the copy's recorded
+commit.
 
-Compare the project's `package.json` with Langfuse's `web/package.json` at the
-recorded commit to find them. A copy that has to be ported by hand and whose
-header is `whole` is still merged by the script, and the lines that came in are
-ported afterwards.
+Moving a dependency past Langfuse's major needs the operator's OK first: every
+later sync then ports the copies that use it by hand.
+
+- When copying: port Langfuse's lines to the project's major. Every ported API
+  difference is a bullet under `Changes:`.
+- When syncing: the `syncing-with-langfuse` skill, step 4 for a `whole` copy (the
+  script still merges it, and the lines that came in are ported afterwards)
+  and step 8 for a `manual` one.

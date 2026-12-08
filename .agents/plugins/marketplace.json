@@ -29,10 +29,10 @@
       "category": "Developer Tools"
     },
     {
-      "name": "frontend-work",
+      "name": "langfuse-frontend",
       "source": {
         "source": "local",
-        "path": "./plugins/frontend-work"
+        "path": "./plugins/langfuse-frontend"
       },
       "policy": {
         "installation": "AVAILABLE",

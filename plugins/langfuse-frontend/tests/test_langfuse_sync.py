@@ -6,7 +6,7 @@ from types import ModuleType
 import pytest
 
 SCRIPT = (
-    Path(__file__).parents[1] / "skills/copying-from-langfuse/scripts/langfuse_sync.py"
+    Path(__file__).parents[1] / "skills/syncing-with-langfuse/scripts/langfuse_sync.py"
 )
 SOURCE = "web/src/components/ui/x.tsx"
 LINES = [f"export const line{n} = {n};" for n in range(1, 9)]

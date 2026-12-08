@@ -1,4 +1,4 @@
-# Setting up prototypes in a project
+# The prototype switcher
 
 For a frontend on Vite and TanStack Router's file routes, built from Langfuse's
 components (see `copying-from-langfuse`). `<app>` is the frontend folder (where
@@ -26,7 +26,7 @@ cp -rn <skill>/reference/src/. <app>/src/
 ```
 
 `-n` skips a file that already exists: compare any such file with the
-reference before going on. This adds:
+reference, and if they differ, stop and ask the operator. This adds:
 
 | File | What it is |
 |---|---|
@@ -36,7 +36,7 @@ reference before going on. This adds:
 | `src/features/prototyping/types/registry.ts` | `PrototypeAddress` |
 | `src/features/prototyping/components/PrototypeSwitcher.tsx` | The bar above an option, and the list at `/prototypes` |
 | `src/features/prototyping/components/PrototypeError.tsx` | Shown when an option throws, below the switcher |
-| `src/features/prototyping/components/PrototypeSwitcher.stories.tsx` | Stories with play tests (uses `withMemoryRouter` from `.storybook/preview`: if the preview has no memory-router decorator, add one, see `storybook`) |
+| `src/features/prototyping/components/PrototypeSwitcher.stories.tsx` | Stories with play tests (uses `withMemoryRouter` from `.storybook/preview`: if the preview has no memory-router decorator, add one: `SKILL.md`, "Storybook", step 3) |
 | `src/routes/prototypes.index.tsx` | `/prototypes` |
 | `src/routes/prototypes.$topic.$option.tsx` | `/prototypes/<topic>/<option>`; loads each option file lazily through `import.meta.glob` |
 
@@ -104,6 +104,9 @@ tsconfig's `exclude`.
 
 ## 4. Tell the project's tools
 
+knip and import boundaries are Langfuse's own tools, installed with the
+frontend (`starting-a-new-app.md`, step 1).
+
 - **knip**: option files are reached only through `import.meta.glob`, so add
   them to the entries beside the routes, for example
   `"src/{routes/**/*,prototypes/*/*}.tsx"`.
@@ -117,7 +120,7 @@ tsconfig's `exclude`.
 1. Start the dev server, which generates the route tree with the two new
    routes, and open `/prototypes`: it shows "No prototypes".
 2. Typecheck, lint, the unit tests and the story tests, with the project's
-   commands from `ui/AGENTS.md`.
+   commands from the project's `AGENTS.md` files.
 3. Add a throwaway option, `src/prototypes/check/option-a.tsx`, that renders
    the text `prototype-check`, and open `/prototypes/check/option-a`: the
    switcher bar shows above it. Make it throw: the error shows below the

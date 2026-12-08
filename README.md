@@ -18,7 +18,7 @@ Claude Code (reads the plugins from the clone: edits apply at the next session o
 claude plugin marketplace add ./mango
 claude plugin install reference-coding@mango
 claude plugin install custom-superpowers@mango
-claude plugin install frontend-work@mango
+claude plugin install langfuse-frontend@mango
 ```
 
 Codex (copies the plugins into its cache: reinstall after edits):
@@ -27,7 +27,7 @@ Codex (copies the plugins into its cache: reinstall after edits):
 codex plugin marketplace add ./mango
 codex plugin add reference-coding@mango
 codex plugin add custom-superpowers@mango
-codex plugin add frontend-work@mango
+codex plugin add langfuse-frontend@mango
 ```
 
 Antigravity (no marketplace command; copies the plugins: rerun after edits):
@@ -35,7 +35,7 @@ Antigravity (no marketplace command; copies the plugins: rerun after edits):
 ```bash
 agy plugin install ./mango/plugins/reference-coding
 agy plugin install ./mango/plugins/custom-superpowers
-agy plugin install ./mango/plugins/frontend-work
+agy plugin install ./mango/plugins/langfuse-frontend
 ```
 
 ## Adding a plugin
@@ -61,14 +61,18 @@ The plugin starts an MCP server, `github-readonly`: GitHub's hosted server, limi
 
 Project files: the "Threat model" section of the project's `AGENTS.md`, which sets how high the reviewer's bar for a finding is.
 
-### frontend-work
+### langfuse-frontend
 
+For a frontend built on Langfuse's UI (Vite, TanStack Router, Langfuse's components copied in).
+
+- `setting-up-a-langfuse-frontend`: what a project needs once, before the other skills work: the Langfuse clone, a new app on Langfuse's UI, the prototype switcher, the Playwright MCP server and what its `AGENTS.md` gives.
+- `copying-from-langfuse`: copy Langfuse's UI files into the project with every difference recorded.
+- `syncing-with-langfuse`: merge later Langfuse commits into the copies with `langfuse_sync.py`.
+- `building-prototypes`: build options for a page's open design choice inside the real app (`src/prototypes/<topic>/<option>.tsx`, a development-only switcher), hand over their URLs, and build the operator's pick.
 - `frontend-browser-review`: check a user-visible change in the browser with the Playwright MCP tools before signoff.
 - `storybook`: write Storybook stories (CSF Next) for components.
 - `react-component-guidelines`: props, composition and styling rules for React components.
-- `building-prototypes`: build options for a page's open design choice inside the real app (`src/prototypes/<topic>/<option>.tsx`, a development-only switcher), hand over their URLs, and build the operator's pick; `setting-up.md` installs the switcher in a Vite and TanStack Router frontend.
-- `copying-from-langfuse`: copy Langfuse's UI files into the project with every difference recorded, and merge later Langfuse commits into the copies with `langfuse_sync.py`.
 
-Project files: `ui/AGENTS.md`, which the skills read for the frontend's commands and rules; and, optionally, `<frontend folder>/.langfuse-copies.toml` (the Langfuse clone and extra folders that hold copies; its keys are in the docstring of `langfuse_sync.py`). Every script command takes `--app <folder>`. The Langfuse clone comes from `reference-coding` (`managing-code-references`).
+Project files: the project's root `AGENTS.md` and `<frontend folder>/AGENTS.md`, which give the commands and files the skills ask for, and, optionally, `<frontend folder>/.langfuse-copies.toml`. `setting-up-a-langfuse-frontend` lists them, with the two things the plugin does not ship: the Langfuse clone (from `reference-coding`) and a Playwright MCP server.
 
-Tests for `langfuse_sync.py`: `uv run --with pytest pytest plugins/frontend-work/tests`.
+Tests for `langfuse_sync.py`: `uv run --with pytest pytest plugins/langfuse-frontend/tests`.

@@ -5,7 +5,7 @@ description: How to write Storybook stories. Use when creating or changing a `.s
 
 # Writing Good Stories
 
-Read `ui/AGENTS.md` for the commands that run Storybook and the story tests.
+Read the frontend folder's AGENTS.md (for example `ui/AGENTS.md`) for the commands that run Storybook and the story tests. If the project has no Storybook (no `.storybook/`), use the `setting-up-a-langfuse-frontend` skill first.
 
 ## Which Components Can Have Stories?
 
@@ -14,7 +14,7 @@ Only create stories for components that **do not** do any of the following:
 - Depend on application state or data context; UI providers supplied by `.storybook/preview.tsx` are fine. A component that needs a provider the preview does not supply takes a decorator for it (a memory router, for a component that renders a router link).
 - Fetch data via any private API, including the project's own generated API hooks.
 
-Stories follow the `ComponentName.stories.tsx` filename pattern and sit beside the component. Where a project keeps copies of another project's files (see `copying-from-langfuse`), its own stories for such a copy go in a separate story file, never in the copy's story file. When the project derives a story's title from its file name (Langfuse's `.storybook/main.ts` and `.storybook/storybook-flat-story-titles.ts` do), never set `title` in the meta, which Storybook then refuses. Components covered by stories have exactly one exported or public component, except a compound primitive whose parts share one story file.
+Stories follow the `ComponentName.stories.tsx` filename pattern and sit beside the component. Where a project keeps copies of another project's files (see `copying-from-langfuse`), its own stories for a copy that has Langfuse's story go in a separate story file, named as the project's `AGENTS.md` says, never in the copy's story file; a copy Langfuse left without a story gets none. When the project derives a story's title from its file name (Langfuse's `.storybook/main.ts` and `.storybook/storybook-flat-story-titles.ts` do), never set `title` in the meta, which Storybook then refuses. Components covered by stories have exactly one exported or public component, except a compound primitive whose parts share one story file.
 
 If this is not the case, suggest splitting up the file that includes the component to be covered first.
 
@@ -52,7 +52,7 @@ Keep the existing component, but update it to use the newly created component fo
 - Avoid custom render functions by default.
 - Do not define helper components inside story files unless the helper component is reused by multiple stories. For one-off setup, inline the stateful render logic directly in the story `render` function.
 - Never use `decorators` to add styling or layout to a story. Stories should render the components as they are.
-- Use `satisfies` and typed Storybook metadata so invalid args, decorators, and play functions are type-checked.
+- Type args and fixtures the meta does not check with `satisfies` (`satisfies ComponentProps<typeof IconButton>`), so invalid args, decorators, and play functions are type-checked.
 - Use play functions to test user-relevant interactions after render, not to compensate for complex setup or hidden dependencies.
 - Prefix stories whose primary purpose is interaction test coverage with `(Test)` in the Storybook display name, for example `name: "(Test) Opens Menu"`.
 - Keep `(Test)` stories sorted at the bottom of the file so showcase and product-facing stories stay grouped first.

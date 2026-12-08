@@ -1,0 +1,5 @@
+{
+  "name": "langfuse-frontend",
+  "description": "Skills for a frontend built on Langfuse's UI: setting it up, copying and syncing Langfuse's files, prototypes of a page to choose from, browser review, Storybook stories and React component guidelines",
+  "skills": "./skills/"
+}
