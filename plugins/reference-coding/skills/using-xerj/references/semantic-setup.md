@@ -68,6 +68,7 @@ How each client finds the node:
 | Claude Code | the project's tracked `.mcp.json` runs `xerj mcp` with no `env`: the server inherits `XERJ_URL` and `XERJ_AUTH` from the shell Claude Code was started from |
 | Antigravity | `~/.gemini/config/mcp_config.json`, `mcpServers.xerj.env`: the three variables written out, plus `disabledTools` |
 | Codex | no xerj MCP server registered |
+| OpenCode | once `install_xerj.sh` has run: the global `opencode.json(c)`, `mcp.servers.xerj.environment`: the three variables written out (its background service does not inherit the shell), plus deny rules in `permissions` |
 
 No client ever starts a node at a non-loopback URL (`docs/LOCAL_NODE.md`). The research
 machine has no xerj service. Its old data directory is kept at `~/.xerj/node.local-backup`

@@ -1,6 +1,6 @@
 ---
 name: using-xerj
-description: Install, run, index and search with xerj, the local search engine over a project's .code-references/ clones, for Claude Code, Codex and Antigravity. Use whenever searching .code-references/ while xerj is set up (and for "use Xerj hybrid"), when setting xerj up or upgrading it, when its index needs refreshing after the clones changed, or when xerj or its xerj_* tools fail.
+description: Install, run, index and search with xerj, the local search engine over a project's .code-references/ clones, for Claude Code, Codex, Antigravity and OpenCode. Use whenever searching .code-references/ while xerj is set up (and for "use Xerj hybrid"), when setting xerj up or upgrading it, when its index needs refreshing after the clones changed, or when xerj or its xerj_* tools fail.
 ---
 
 # Using xerj

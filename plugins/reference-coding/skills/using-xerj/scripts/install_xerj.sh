@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs xerj, the local search engine over .code-references/, and registers its MCP server
-# with each coding agent found on PATH: Claude Code (claude), Codex (codex) and Antigravity (agy).
+# with each coding agent found on PATH: Claude Code (claude), Codex (codex), Antigravity (agy)
+# and OpenCode (opencode).
 # Safe to run again. Run it from inside the project's repository; see the using-xerj skill.
 #
 #   bash <using-xerj skill folder>/scripts/install_xerj.sh
@@ -37,8 +38,9 @@ done
 registered=()
 
 # A node on another machine (references/semantic-setup.md): the shell sets XERJ_URL and
-# XERJ_AUTH. Claude Code's MCP servers inherit the shell's environment; Codex's and
-# Antigravity's get these written into their registrations.
+# XERJ_AUTH. Claude Code's MCP servers inherit the shell's environment; Codex's,
+# Antigravity's and OpenCode's (its background service does not start from this shell) get
+# these written into their registrations.
 MCP_ENV=(XERJ_DISABLE_FEEDBACK=true)
 [ -n "${XERJ_URL:-}" ] && MCP_ENV+=("XERJ_URL=$XERJ_URL")
 [ -n "${XERJ_AUTH:-}" ] && MCP_ENV+=("XERJ_AUTH=$XERJ_AUTH")
@@ -146,7 +148,33 @@ if command -v agy >/dev/null; then
     registered+=("Antigravity")
 fi
 
-[ ${#registered[@]} -gt 0 ] || echo "WARN: no claude, codex or agy on PATH: no MCP server registered" >&2
+if command -v opencode >/dev/null; then
+    echo "==> OpenCode: MCP server (global config)"
+    oc_env=(); for e in "${MCP_ENV[@]}"; do oc_env+=(--env "$e"); done
+    added="$(opencode mcp add xerj --global "${oc_env[@]}" -- "$XERJ" mcp)"   # adds, or replaces in place
+    echo "$added"
+    OC_CONFIG="$(sed -n 's/^MCP server "xerj" added to //p' <<<"$added")"
+    [ -f "$OC_CONFIG" ] || { echo "cannot find the config file opencode mcp add wrote" >&2; exit 1; }
+    echo "==> OpenCode: deny the field-report tools and 'xerj feedback' ($OC_CONFIG, permissions)"
+    # An MCP tool's permission action is <server>_<tool>. The last matching rule wins, so the
+    # missing rules are appended after the existing ones.
+    rules_json="$(
+        { for tool in "${FEEDBACK_TOOLS[@]}"; do jq -n --arg a "xerj_$tool" '{action: $a, resource: "*", effect: "deny"}'; done
+          jq -n '{action: "shell", resource: "xerj feedback *", effect: "deny"}'; } | jq -s .
+    )"
+    merged="$(mktemp)"; tmp_files+=("$merged")
+    jq --argjson rules "$rules_json" \
+        '.permissions = ((.permissions // []) as $have | $have + ($rules - $have))' \
+        "$OC_CONFIG" > "$merged" \
+        || { echo "jq cannot read $OC_CONFIG (comments or trailing commas?): add these to its \"permissions\" by hand: $rules_json" >&2; exit 1; }
+    cat "$merged" > "$OC_CONFIG"   # not mv: keeps the file's permissions
+    jq -e --argjson rules "$rules_json" '($rules - .permissions) == []' "$OC_CONFIG" >/dev/null \
+        || { echo "the deny rules are missing from $OC_CONFIG" >&2; exit 1; }
+    echo "denied: ${FEEDBACK_TOOLS[*]/#/xerj_}, shell 'xerj feedback *'"
+    registered+=("OpenCode")
+fi
+
+[ ${#registered[@]} -gt 0 ] || echo "WARN: no claude, codex, agy or opencode on PATH: no MCP server registered" >&2
 
 echo "==> Node"
 case "${XERJ_URL:-}" in

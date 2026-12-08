@@ -30,12 +30,17 @@ a service and with which flags.
      - Codex: `codex mcp add xerj ...`, `disabled_tools` in `~/.codex/config.toml`, and a
        `forbidden` rule for `xerj feedback` in `~/.codex/rules/default.rules`;
      - Antigravity: `agy mcp add xerj ...`, and `disabledTools` in `~/.gemini/config/mcp_config.json`;
+     - OpenCode: `opencode mcp add xerj --global ...`, and deny rules in the `permissions` of the
+       global config file it wrote (`~/.config/opencode/opencode.json`). jq cannot read a
+       `.jsonc` file with comments or trailing commas: then the script stops and prints the
+       rules to add by hand;
    - starts the node, unless one already answers on port 9200 or `XERJ_URL` names another
      machine ([semantic-setup.md](semantic-setup.md)).
 3. Index the clones with the command in the skill's "Indexing" section, which the script
    also prints. The first run takes minutes to tens of minutes, depending on the size of the
    clones. Exit code 3 ("completed-with-junk") is normal: it counts the files xerj could not index.
-4. Restart the agents, so the `xerj_*` MCP tools appear.
+4. Restart the agents, so the `xerj_*` MCP tools appear. OpenCode needs no restart: it
+   reloads its config when the file changes.
 
 To keep the node running across reboots, run it as a service instead:
 `xerj service install --insecure --data-dir ~/xerj-data --port 9200`.
@@ -48,8 +53,8 @@ xerj, its help text and the files `xerj init` writes tell agents to send "field 
 | Guard | Where |
 |---|---|
 | `XERJ_DISABLE_FEEDBACK=true` | Shell profiles and each MCP registration. It only hides the prompt; it does not disable the MCP tools. |
-| Block `xerj_field_report` and `xerj_corpus_feedback` | Claude Code: deny rules `mcp__xerj__xerj_field_report`, `mcp__xerj__xerj_corpus_feedback`. Codex: `disabled_tools`. Antigravity: `disabledTools`. Both hide the two tools from the session (checked: Codex's `mcpServerStatus/list`, and an Antigravity session's tool list). The Claude Code names contain the server name `xerj`, so they only work while it is registered under that name. |
-| Block the shell command `xerj feedback` | Claude Code: deny rule `Bash(xerj feedback:*)`. Codex: `forbidden` rule. Antigravity has no such rule: the environment variable is the only guard. |
+| Block `xerj_field_report` and `xerj_corpus_feedback` | Claude Code: deny rules `mcp__xerj__xerj_field_report`, `mcp__xerj__xerj_corpus_feedback`. Codex: `disabled_tools`. Antigravity: `disabledTools`. OpenCode: deny rules with the actions `xerj_xerj_field_report`, `xerj_xerj_corpus_feedback` (`<server>_<tool>`, so they too depend on the name `xerj`). Codex's and Antigravity's settings hide the two tools from the session (checked: Codex's `mcpServerStatus/list`, and an Antigravity session's tool list). The Claude Code names contain the server name `xerj`, so they only work while it is registered under that name. |
+| Block the shell command `xerj feedback` | Claude Code: deny rule `Bash(xerj feedback:*)`. Codex: `forbidden` rule. OpenCode: deny rule `shell` `xerj feedback *`. Antigravity has no such rule: the environment variable is the only guard. |
 
 The Corpus Hub tools (`xerj_hub_*`, which contact hub.xerj.org) stay allowed.
 

@@ -1,7 +1,7 @@
 # mango
 
 - Skills for coding agents, delivered in plugins.
-- Each plugin works in Claude Code, Codex and Antigravity: it carries one manifest per harness and shares one `skills/` folder.
+- Each plugin works in Claude Code, Codex, Antigravity and OpenCode: it carries one manifest per harness (for OpenCode, `package.json` and `opencode.js`) and shares one `skills/` folder.
 - Skills hold no project facts. A project keeps its own in tracked files, listed under each plugin.
 
 ## Install
@@ -38,9 +38,19 @@ agy plugin install ./mango/plugins/custom-superpowers
 agy plugin install ./mango/plugins/langfuse-frontend
 ```
 
+OpenCode V2 (reads the plugins from the clone: edits apply after `/reload`). `opencode plugin add` takes only npm and Git packages, so link each plugin folder into OpenCode's global `plugins/` folder, which it loads without any config entry:
+
+```bash
+oc_plugins="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/plugins"
+mkdir -p "$oc_plugins"
+for p in "$PWD"/mango/plugins/*/; do ln -sfn "${p%/}" "$oc_plugins/mango-$(basename "$p")"; done
+```
+
+Each plugin's `opencode.js` registers its skills and its `.mcp.json` servers. OpenCode names a skill after its folder alone: `custom-superpowers:peer-review` is `peer-review` there.
+
 ## Adding a plugin
 
-1. Create `plugins/<name>/` with `skills/` and the three manifests.
+1. Create `plugins/<name>/` with `skills/`, the three manifests, a `package.json` named `mango-<name>` (copy another plugin's and change the name) and a copy of another plugin's `opencode.js`. The `opencode.js` copies stay identical: a change to one goes into all of them.
 2. Add it to `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`.
 
 # Current plugins
@@ -53,7 +63,7 @@ agy plugin install ./mango/plugins/langfuse-frontend
 
 Project files: `.code-references/manifest.toml` and `.code-references/INDEX.md`, created by `fetch_references.py --init` (see `managing-code-references`).
 
-The plugin starts an MCP server, `github-readonly`: GitHub's hosted server, limited to four read-only tools (`.mcp.json`; the token comes from `gh auth token`). Claude Code and Codex start it. Antigravity cannot run the token command, so there `searching-github` uses the `gh` CLI instead.
+The plugin starts an MCP server, `github-readonly`: GitHub's hosted server, limited to four read-only tools (`.mcp.json`; the token comes from `gh auth token`). Claude Code, Codex and OpenCode start it (in OpenCode, `opencode.js` runs the token command once, when the plugin loads). Antigravity cannot run the token command, so there `searching-github` uses the `gh` CLI instead.
 
 ### custom-superpowers
 
