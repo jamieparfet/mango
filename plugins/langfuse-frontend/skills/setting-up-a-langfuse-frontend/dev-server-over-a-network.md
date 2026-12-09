@@ -9,7 +9,7 @@ page loads every Lucide icon through `@langfuse/icons`, and without route
 splitting every page loads every route's libraries (charts, editors, the agent
 SDK). One app measured 775 requests and 61 MB for a single cold page load.
 
-Three settings in `<app>/vite.config.ts` bring that to 334 requests and 3.9 MB.
+Three settings in `<app>/vite.config.ts` bring that to 334 requests and 3.6 MB.
 A production build is not affected by any of them.
 
 | Setting | What it does | Cold load after it (measured) |
@@ -17,7 +17,7 @@ A production build is not affected by any of them.
 | None | | 775 requests, 61 MB |
 | 1. Route code-splitting | A page loads only its own route's code and libraries | 334 requests, 33.4 MB |
 | 2. Gzip on the dev server | Compresses every JavaScript, CSS, HTML and JSON response | 334 requests, 7.7 MB |
-| 3. No source maps on pre-bundled libraries | Drops the inlined maps of `node_modules/.vite/deps/` files | 334 requests, 3.9 MB |
+| 3. No source maps on pre-bundled libraries | Drops the inlined maps of `node_modules/.vite/deps/` files | 334 requests, 3.6 MB |
 
 Vite 8.3.8, `@tanstack/router-plugin` 1.169, `@polka/compression`
 1.0.0-next.28. A warm reload was about 0.1 MB before and after: the
@@ -94,7 +94,10 @@ base64: 4.0 MB of a 7.7 MB gzipped page load, measured. Vite 8 has no option to 
 them off: `optimizeDeps.rolldownOptions.output` omits `sourcemap`. A transform
 that returns an empty map does it: Vite's `send` injects no map when a
 module's map has empty `mappings`, and Vite's types use `{ mappings: "" }` for
-"no source map".
+"no source map". The returned code must differ from the code passed in: when a
+transform returns it unchanged (a library with no imports to rewrite, such as
+`tailwind-merge`), Vite keeps the map it loaded and ignores the returned one.
+A newline does it.
 
 ```ts
 const noDepSourcemaps: Plugin = {
@@ -102,7 +105,7 @@ const noDepSourcemaps: Plugin = {
   apply: "serve",
   transform(code, id) {
     if (id.includes("/node_modules/.vite/deps/"))
-      return { code, map: { mappings: "" } };
+      return { code: `${code}\n`, map: { mappings: "" } };
   },
 };
 ```
@@ -111,7 +114,7 @@ const noDepSourcemaps: Plugin = {
   Vite's pre-bundled file (readable, unminified) instead of the library's own
   source. The app's own modules keep their maps. Ask the operator before
   adding it if they debug inside libraries in the browser.
-- Check it: the library files end without `sourceMappingURL`, the app's own
+- Check it: every library file the page loads ends without `sourceMappingURL`, the app's own
   modules still end with `//# sourceMappingURL=data:`, and the page renders
   with no console errors.
 - No reference project does this: this plugin is invented.
