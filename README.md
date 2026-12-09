@@ -75,7 +75,7 @@ Project files: the "Threat model" section of the project's `AGENTS.md`, which se
 
 For a frontend built on Langfuse's UI (Vite, TanStack Router, Langfuse's components copied in).
 
-- `setting-up-a-langfuse-frontend`: what a project needs once, before the other skills work: the Langfuse clone, a new app on Langfuse's UI, the prototype switcher, the Playwright MCP server and what its `AGENTS.md` gives.
+- `setting-up-a-langfuse-frontend`: what a project needs once, before the other skills work: the Langfuse clone, a new app on Langfuse's UI, the prototype switcher, the Playwright MCP server, what its `AGENTS.md` gives, and a dev server light enough to load over a network.
 - `copying-from-langfuse`: copy Langfuse's UI files into the project with every difference recorded.
 - `syncing-with-langfuse`: merge later Langfuse commits into the copies with `langfuse_sync.py`.
 - `building-prototypes`: build options for a page's open design choice inside the real app (`src/prototypes/<topic>/<option>.tsx`, a development-only switcher), hand over their URLs, and build the operator's pick.

@@ -5,7 +5,8 @@ description: >
   something another langfuse-frontend skill needs: the Langfuse clone, the
   `@/src` and `@langfuse/*` aliases, oxfmt, `.langfuse-copies.toml`, the
   prototype switcher (`src/features/prototyping/`), the Playwright MCP browser
-  tools, or a command the frontend's `AGENTS.md` should give.
+  tools, a command the frontend's `AGENTS.md` should give, or a dev server
+  that is slow or heavy to load over a network.
 ---
 
 # Setting up a Langfuse frontend
@@ -29,6 +30,7 @@ Go down the list and set up only what is missing, each in its own commit.
 | The commands and files the skills ask for | "What `AGENTS.md` gives" below | Ask the operator, then write them into `<app>/AGENTS.md` |
 | Storybook | `<app>/.storybook/main.ts` and `preview.tsx` exist | "Storybook" below |
 | The prototype switcher | `<app>/src/features/prototyping/` exists | `prototype-switcher.md` |
+| A dev server light enough over a network | Only when the browser reaches the dev server from another machine: `<app>/vite.config.ts` has `autoCodeSplitting: true`, a dev-only gzip middleware and no source maps on pre-bundled libraries | `dev-server-over-a-network.md` |
 | The Playwright MCP browser tools | The `browser_*` tools are available or can be loaded | "The Playwright MCP server" below |
 | `<app>/.langfuse-copies.toml` | Needed only when a copy sits outside `src`, `.storybook`, `public` and `packages`, or the clone is elsewhere | "`.langfuse-copies.toml`" below |
 
