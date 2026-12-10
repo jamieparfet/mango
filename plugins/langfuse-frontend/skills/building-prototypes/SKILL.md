@@ -54,7 +54,7 @@ thing can be shown from props alone.
 5. When the choice is one part of a page that exists (a section, a panel),
    every option renders the real page component, as its route renders it, and
    swaps only that part through the switcher's `PrototypeSlot`
-   (`src/features/prototyping/components/PrototypeSlot.tsx`): wrap the real
+   (`src/features/prototyping/components/PrototypeSlot.tsx`, `PrototypeSlots.tsx`): wrap the real
    section in `<PrototypeSlot name="<topic>" value={<what it draws from>}>`,
    and render the page inside `<PrototypeSlots drawings={{ "<topic>": (value)
    => <the option's drawing> }}>`. Never copy the page, or the section's

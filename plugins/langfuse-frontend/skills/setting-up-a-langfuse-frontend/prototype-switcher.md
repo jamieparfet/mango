@@ -36,7 +36,7 @@ reference, and if they differ, stop and ask the operator. This adds:
 | `src/features/prototyping/types/registry.ts` | `PrototypeAddress` |
 | `src/features/prototyping/components/PrototypeSwitcher.tsx` | The bar above an option, and the list at `/prototypes` |
 | `src/features/prototyping/components/PrototypeError.tsx` | Shown when an option throws, below the switcher |
-| `src/features/prototyping/components/PrototypeSlot.tsx` | `PrototypeSlot` and `PrototypeSlots`: an option renders the real page and swaps one spot of it (`building-prototypes`, "Building the options", step 5) |
+| `src/features/prototyping/components/PrototypeSlot.tsx`, `PrototypeSlots.tsx` | `PrototypeSlot` (the spot in the real page) and `PrototypeSlots` (an option's drawings of it): an option renders the real page and swaps one spot of it (`building-prototypes`, "Building the options", step 5) |
 | `src/features/prototyping/components/PrototypeSlot.stories.tsx` | Stories with play tests: the real section, and the swapped one |
 | `src/features/prototyping/components/PrototypeSwitcher.stories.tsx` | Stories with play tests (uses `withMemoryRouter` from `.storybook/preview`: if the preview has no memory-router decorator, add one: `SKILL.md`, "Storybook", step 3) |
 | `src/routes/prototypes.index.tsx` | `/prototypes` |

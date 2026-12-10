@@ -5,21 +5,9 @@
 // `value`. So an option is always the real page with one spot swapped, never
 // a copy of the page. A round wraps the one spot it prototypes; the pick
 // replaces the real section and removes the wrapper (src/prototypes/AGENTS.md).
-import { createContext, useContext, type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 
-type Drawings = Readonly<Partial<Record<string, (value: unknown) => ReactNode>>>;
-
-const Slots = createContext<Drawings>({});
-
-export function PrototypeSlots({
-  drawings,
-  children,
-}: {
-  drawings: Drawings;
-  children: ReactNode;
-}) {
-  return <Slots.Provider value={drawings}>{children}</Slots.Provider>;
-}
+import { PrototypeSlotsContext } from "./PrototypeSlots";
 
 export function PrototypeSlot({
   name,
@@ -31,6 +19,6 @@ export function PrototypeSlot({
   value?: unknown;
   children: ReactNode;
 }) {
-  const draw = useContext(Slots)[name];
+  const draw = useContext(PrototypeSlotsContext)[name];
   return draw ? draw(value) : children;
 }
