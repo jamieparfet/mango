@@ -51,7 +51,17 @@ thing can be shown from props alone.
 4. One option is one file that default-exports a component with no props and
    renders its own `Page`. Parts the options share go in files or a folder
    starting with `_` (`_parts/ThreadList.tsx`).
-5. Build from the project's components. Find every component an option
+5. When the choice is one part of a page that exists (a section, a panel),
+   every option renders the real page component, as its route renders it, and
+   swaps only that part through the switcher's `PrototypeSlot`
+   (`src/features/prototyping/components/PrototypeSlot.tsx`): wrap the real
+   section in `<PrototypeSlot name="<topic>" value={<what it draws from>}>`,
+   and render the page inside `<PrototypeSlots drawings={{ "<topic>": (value)
+   => <the option's drawing> }}>`. Never copy the page, or the section's
+   surroundings, into the topic folder, and never add a one-off context or
+   prop for the round. A project whose switcher has no `PrototypeSlot` gets it
+   from `setting-up-a-langfuse-frontend` (`prototype-switcher.md`) first.
+6. Build from the project's components. Find every component an option
    needs as `copying-from-langfuse` says (`copying-a-component.md`, step 1):
    Langfuse first, and something new only with the operator's approval. When Langfuse has the page, one
    option is Langfuse's own layout. Copy what the options need following
@@ -63,16 +73,16 @@ thing can be shown from props alone.
      headers, and move to `src/features/<feature>/` after the pick.
 
    Add a package only with the operator's yes.
-6. Show real data through the project's generated API hooks. A field with no backend yet
+7. Show real data through the project's generated API hooks. A field with no backend yet
    gets sample data in `sample.ts` in the topic folder.
-7. Build 3 to 5 options, or as many as the spec names. They differ in the
+8. Build 3 to 5 options, or as many as the spec names. They differ in the
    decision, not in colours or spacing, and each works: real content and its
    main interactions.
-8. Check each option yourself by the review loop of `frontend-browser-review`
+9. Check each option yourself by the review loop of `frontend-browser-review`
    (both themes, a narrow width, the console; screenshots are for you, not for
    the operator). Skip that skill's report: the handover below replaces it.
-9. Lint, typecheck and knip pass: options follow the project's normal rules.
-10. Commit the options, with the copies and packages they brought in.
+10. Lint, typecheck and knip pass: options follow the project's normal rules.
+11. Commit the options, with the copies and packages they brought in.
 
 ## Handing over
 
@@ -109,7 +119,8 @@ Continue in the worktree and branch that hold the options.
    state a reload should keep in search params, stories for the moved
    components the project wrote (a Langfuse copy keeps Langfuse's stories
    only), tests.
-4. Delete the topic folder in the same commit as the build, and the Langfuse
+4. Delete the topic folder in the same commit as the build, remove the
+   round's `PrototypeSlot` wrapper from the real section, and the Langfuse
    copies and packages that only the other options used (knip lists them).
 5. Leave the setup (`src/features/prototyping/` and the `prototypes*`
    routes) for the next choice.
@@ -122,6 +133,7 @@ Continue in the worktree and branch that hold the options.
 |---|---|
 | No prototype setup, so a standalone page or an imitation of the look | Install the switcher (`setting-up-a-langfuse-frontend`) |
 | A skill or setup the spec names cannot be found, and you go on without it | Tell the operator what you looked for and ask |
+| An option that redraws a page around the part being chosen, or a one-off hook in the real page for the round | The real page, one spot swapped through `PrototypeSlot` |
 | Options as ordinary routes or features | `src/prototypes/<topic>/`, deleted after the pick |
 | Hand-written seed data or mock API | The project's copy-data command and the generated hooks; `sample.ts` only where no backend exists |
 | Screenshots offered unasked | URLs; the operator looks in the browser. Screenshots only when the operator asks |
