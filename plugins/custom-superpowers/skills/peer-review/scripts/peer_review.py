@@ -7,7 +7,7 @@ Usage:
   peer_review.py --print-models
 
 NAME is a file in configs/ without its .toml extension. The config names the
-CLI (claude, codex or copilot), the model and the effort; launchers/<cli>.py
+CLI (agy, claude, codex or copilot), the model and the effort; launchers/<cli>.py
 builds the rest of the command. Run from the root of the checkout being
 reviewed. Prints the report, then handle-the-report.md when the report is
 finished. Exits 0 only when the reviewer exited 0 and the report has the
@@ -31,11 +31,11 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from launchers import UsageError, claude, codex, copilot
+from launchers import UsageError, agy, claude, codex, copilot
 
 SKILL = Path(__file__).resolve().parents[1]
 
-LAUNCHERS: dict[str, ModuleType] = {"claude": claude, "codex": codex, "copilot": copilot}
+LAUNCHERS: dict[str, ModuleType] = {"agy": agy, "claude": claude, "codex": codex, "copilot": copilot}
 # The keys every config has; a launcher's OPTIONAL lists the others it accepts.
 REQUIRED = ("cli", "model", "effort")
 

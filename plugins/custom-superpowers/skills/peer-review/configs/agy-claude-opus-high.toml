@@ -1,0 +1,3 @@
+cli = "agy"
+model = "claude-opus-5-5"
+effort = "high"

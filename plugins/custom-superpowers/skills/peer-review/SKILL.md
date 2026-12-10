@@ -79,7 +79,7 @@ Every review names a config: a file in [configs/](configs/), named
 only what is chosen per review:
 
 ```toml
-cli = "codex"              # claude, codex or copilot
+cli = "codex"              # agy, claude, codex or copilot
 model = "gpt-6.2-astra"
 effort = "high"
 service_tier = "priority"  # optional, codex only
