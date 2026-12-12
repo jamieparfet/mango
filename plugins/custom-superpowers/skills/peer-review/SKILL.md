@@ -80,7 +80,7 @@ only what is chosen per review:
 
 ```toml
 cli = "codex"              # agy, claude, codex or copilot
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
 effort = "high"
 service_tier = "priority"  # optional, codex only
 context = "long_context"   # optional, copilot only: default or long_context
